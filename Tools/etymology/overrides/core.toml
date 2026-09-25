@@ -1,0 +1,33 @@
+# Hand fixes for lineages the automatic walk gets wrong. Keep a short note on why,
+# so each fix can be dropped once Wiktionary's data improves.
+
+[[word]]
+word = "quarantine"
+note = "English prose lists alternatives out of order; the walk lands on a place name."
+lineage = [
+  { lang = "vec", form = "quarantena", gloss = "forty days" },
+  { lang = "it", form = "quaranta", gloss = "forty" },
+  { lang = "la", form = "quadrāgintā", gloss = "forty" },
+]
+
+[[word]]
+word = "salad"
+note = "Latin saliō resolves to the 'leap' homonym; salad comes from salt."
+lineage = [
+  { lang = "enm", form = "salade", gloss = "salad" },
+  { lang = "fro", form = "salade" },
+  { lang = "pro", form = "salada", gloss = "salted (food)" },
+  { lang = "la-vul", form = "*salāta", gloss = "salted" },
+  { lang = "la", form = "sāl", gloss = "salt" },
+]
+
+[[word]]
+word = "sauce"
+note = "Latin salsus is a participle page with no etymology of its own."
+lineage = [
+  { lang = "enm", form = "sauce" },
+  { lang = "fro", form = "sause", gloss = "sauce" },
+  { lang = "la-vul", form = "*salsa", gloss = "salted (food)" },
+  { lang = "la", form = "salsus", gloss = "salted" },
+  { lang = "la", form = "sāl", gloss = "salt" },
+]

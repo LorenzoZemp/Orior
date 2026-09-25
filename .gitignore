@@ -10,3 +10,10 @@ build/
 # Swift Package Manager
 .build/
 .swiftpm/
+
+# Etymology pipeline downloads and scratch
+Tools/etymology/raw/
+Tools/etymology/work/
+.venv/
+__pycache__/
+.pytest_cache/

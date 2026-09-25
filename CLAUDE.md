@@ -180,7 +180,7 @@ Challenge any of these if a real problem turns up.
 - **Camera denied:** a calm prompt on `paper` ("Orior needs the camera to read words.") with an Open Settings button; the search and settings buttons stay in the corners.
 - **Send feedback:** a `mailto:` link to an address constant (TBD) with app and iOS versions filled in. **Rate Orior** opens the App Store write-review URL (app ID at release).
 - **Localisation:** English UI only for v1, all copy in a String Catalog.
-- **Size budget:** the database adds at most ~60 MB. The first trim is multi-word entries; if it's still over budget, stop and decide together.
+- **Size budget:** originally ~60 MB. With multi-word entries trimmed, the full database is ~111 MB installed (~45 MB compressed download). On 2026-09-25 Lorenzo chose **no further cuts**: every single-word headword ships (525k).
 - **Licensing:** Wiktionary text is CC BY-SA 4.0 (and GFDL). The built database is an adaptation, so it ships under CC BY-SA 4.0 with attribution in Sources and credits; app code is unaffected. Keep the pipeline and its output separable from the app.
 
 ## Architecture
@@ -190,47 +190,57 @@ The full approved plan, with rationale, lives at `~/.claude/plans/we-need-to-pla
 ### Data pipeline (`Tools/etymology/`, Python 3.13 via `uv`)
 
 - **Source:** Kaikki's raw wiktextract dump of all languages, `https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz` (2.9 GB compressed). The English-only JSONL is deprecated, so never use it. Ancestor entries (Latin, Old French, Old English, and the `Reconstruction:` pages for Proto-Germanic, PIE, …) live in the same dump and carry their own `etymology_templates`.
-- **Language names:** Wiktionary `Module:languages/code_to_canonical_name` and `Module:etymology_languages/data`, parsed into the committed file `data/languages.json`. Etymology-only codes such as `xno`, `la-lat` and `la-med` never appear as an entry's `lang_code`.
-- **Frequency:** the `wordfreq` package (data CC BY-SA 4.0).
+- **Language names:** Wiktionary `Module:languages/code_to_canonical_name`, `Module:etymology_languages/data` and `Module:languages/data/*` (for each language's ancestry), parsed into the committed file `data/languages.json`. Etymology-only codes such as `xno`, `la-lat` and `la-med` never appear as an entry's `lang_code`; they map to a parent full language (xno → fro).
+- **Frequency:** the `wordfreq` package (data CC BY-SA 4.0), only for plain alphabetic forms; capitalised duplicates of lowercase words get 0.
 - **Dependencies:** `orjson`, `wordfreq`, `pytest`. Overrides are TOML, read with stdlib `tomllib`. `raw/` and `work/` are gitignored.
+- **Run:** `cd Tools/etymology && uv run python -m orior_etym [--skip-fetch]` (≈90 s after the download), then `uv run pytest`. See `Tools/etymology/README.md`.
 - **Stages** (modules in `orior_etym/`):
-  1. `fetch`: download the dump and language data; record the sha256 and dump date.
-  2. `stage`: one streaming pass into `work/stage.sqlite`, indexed on (lang, folded form).
-  3. `templates`: parse etymology templates into typed edges.
-  4. `lineage`: build the spine for each English entry.
-  5. `enrich`: frequency, flags, origin term, gloss trimming.
-  6. `overrides`: apply `overrides/*.toml`.
+  1. `fetch`: download the dump and language data; record the sha256 and dump date in `data/source.json`.
+  2. `stage`: one parallel streaming pass into `work/stage.sqlite` (≈40 s), indexed on (lang, folded form).
+  3. `templates`: pure parser from etymology templates to a typed chain of steps.
+  4. `lineage`: one shared graph; every node gets at most one base parent (see below).
+  5. `overrides`: apply `overrides/*.toml` inside the walk, at top priority.
+  6. `enrich`: glosses, origin term, homonym order.
   7. `build`: write `Orior/Resources/Etymology.sqlite`, VACUUM, print its size.
-  8. `report`: write `reports/report.md` with coverage stats, 200 sample lineages and suspected broken chains. We review it together after each rebuild.
+  8. `report`: write `reports/report.md` with coverage stats, golden words, suspected breaks and 200 sample lineages. We review it together after each rebuild.
 - **Template handling:**
   - `inh`/`bor`/`der`/`lbor`/`slbor`/`obor`/`ubor`/`uder`/`calque`/`pcal`/`sl`/`psm` and their `+` variants: argument 2 is the source language, 3 the term, and 5, `t=` or `gloss=` the gloss.
-  - The newer `ety`/`etymon` syntax: `:inh`/`:bor`/`:af` keywords, then `lang:term<t:…>`.
-  - `af`/`prefix`/`suffix`/`compound`/`confix`/`blend`: the parts are recorded with one marked as the base (suffix → first part, prefix → last part, compound → the head).
+  - The newer `ety`/`etymon` syntax: keywords (`:inh`, `:bor`, `:af`, `:from`, `:deverbal`, `:nom`, `:clip`, …; `:afeq` only as a fallback), then `lang:term<t:…><id:…>`, including nested `<ety:der<…>>` chains. Bare terms use the entry's language.
+  - A term of `-` ("from Middle English", form only in the prose) is recovered from the prose when that word has an entry in that language; otherwise the step is skipped.
+  - `af`/`prefix`/`suffix`/`compound`/`confix`/`blend`: the parts are recorded with one marked as the base (suffix → first part, prefix → last part, compound → the head; with only bound parts, the last root/prefix rather than a suffix, so `*sek-` beats `*-éyti`).
   - `cog`, `ncog`, `doublet` and `etyl` are ignored.
-- **Chain walking:** wiktextract drops `{{m}}`/`{{l}}` mentions, so salary's own templates stop at *salārium*. When a chain ends, look up the last ancestor's own entry and follow its first `inh`/`der`/`bor`/`etymon` edge, up to depth 10 with cycle protection; `etymology_links` is the last resort. Latin and Old English page titles drop macrons (`salārium` → `salarium`); `*saltą` maps to `Reconstruction:Proto-Germanic/saltą`. An unresolved step ends the spine as "Origin uncertain", never a guess.
-- The built `.sqlite` is committed (Git LFS if over 50 MB), so a clean clone builds without Python.
+- **Chain walking:** wiktextract drops `{{m}}`/`{{l}}` mentions, so salary's own templates stop at *salārium*; every node's own entry is walked in turn (no depth limit needed; cycles are refused). Latin and Old English page titles drop macrons (`salārium` → `salarium`); reconstructions are stored by bare title (`saltą`) and flagged. Homonym pages are chosen by `id=` sense ids, matching capitalisation, then the English headword appearing in the ancestor's gloss.
+- **Parent priority** (strongest first): an English entry's prose for nodes still in English's own line (en/enm/ang/gmw-pro) → a non-English node's own entry → English prose beyond that line → other prose. English words are walked most-frequent first.
+- **Guard rails:** a proto-language form never *inherits* from an attested word (borrowing into Proto-West Germanic is fine); implied root-to-root links inside one proto-language are refused; prose that returns to English's line, or joins two templates with "+", "and" or "or", is a list rather than a chain. An unresolved step ends the spine where it is; `{{unk}}`/`{{unc}}` flag "Origin uncertain". Never a guess.
+- The built `.sqlite` is committed through **Git LFS** (`.gitattributes`), so a clean clone builds without Python.
+- **First build (dump 2026-09-20):** 525,530 headwords, 728k terms, 930k links, 1,379 languages, 110.9 MB. 94.9% of headwords have an ancestor, 80.2% reach a non-English one, 45.6% a reconstructed root; 90.2% of common words (Zipf ≥ 3). Spine and satellite queries run in under 1 ms.
 
 ### Database schema (read-only; GRDB in the app)
 
 ```sql
 languages(code TEXT PRIMARY KEY, name TEXT NOT NULL, reconstructed INTEGER NOT NULL)
-terms(id INTEGER PRIMARY KEY, key TEXT NOT NULL,   -- key = "lang:form:etym#", stable across rebuilds
-      form TEXT NOT NULL, fold TEXT NOT NULL,        -- fold = lowercased, diacritic-folded
-      lang TEXT NOT NULL, pos TEXT, gloss TEXT, definition TEXT,
-      etym INTEGER NOT NULL DEFAULT 1, frequency REAL NOT NULL DEFAULT 0,
-      flags INTEGER NOT NULL DEFAULT 0, origin_term_id INTEGER)
+terms(id INTEGER PRIMARY KEY, key TEXT NOT NULL,   -- key = "lang:word:etym" (page title, e.g. "la:salarium:1"), stable across rebuilds
+      form TEXT NOT NULL, fold TEXT NOT NULL,        -- form = display ("salārium", "*sḗh₂l"); fold = lowercased, diacritic-free
+      lang TEXT NOT NULL, pos TEXT,                  -- pos for English only
+      gloss TEXT, definition TEXT,                   -- gloss: non-English one-liner; definition: English one-liner
+      etym INTEGER NOT NULL DEFAULT 1, homonym INTEGER NOT NULL DEFAULT 1,  -- homonym = display order (most current senses first)
+      frequency REAL NOT NULL DEFAULT 0,             -- wordfreq Zipf, English only
+      flags INTEGER NOT NULL DEFAULT 0,              -- 1 offensive, 2 proper noun, 4 reconstructed, 8 origin uncertain, 16 headword
+      origin_term_id INTEGER)                        -- oldest attested ancestor before an affix split or reconstruction
 links(child_id, parent_id, relation, is_base, ord, PRIMARY KEY(child_id, parent_id)) WITHOUT ROWID
--- indexes: links(parent_id), terms(lang, fold); meta(key, value) holds schema version + dump date
+-- indexes: links(parent_id), terms(lang, fold); no key index (saved words are found by (lang, fold) then key)
+-- meta(key, value): schema_version, source_dump_date, source_sha256, build_date, relations (code map), licence
 ```
 
 - **Spine:** a recursive CTE up the parents where `is_base = 1`.
-- **Satellites:** walk *down* from the spine ancestors to English terms (excluding the spine and offensive words), ordered by frequency, limit 6. They're computed at runtime so re-centring works on any node.
+- **Satellites:** walk *down* from the spine ancestors through base links only, stopping at the first English word reached; skip the spine, the word's own homonyms, offensive words, proper nouns, hyphenated forms/affixes and unknown-frequency words; closest shared ancestor first, then frequency; limit 6. Computed at runtime so re-centring works on any node. The reference query is `satellites()` in `Tools/etymology/orior_etym/report.py`.
+- **Search:** prefix range on `terms(lang, fold)` for headwords (flags & 16), ordered by frequency, collapsing same-spelled homonyms into one row.
 - User data refers to words by `key`, never by row `id`, because ids change on every rebuild.
 
 ### App structure (`Orior/`, synchronized groups)
 
 - `App/`: `OriorApp`, `AppModel` (`@Observable`: navigation path, lifted word, frozen frame), `Route`.
-- `Design/`: `Palette` (asset colour sets), `Typography` (fonts relative to text styles for Dynamic Type), `Metrics`, `Glow` (two stacked offset-free shadows).
+- `Design/`: colour tokens are asset colour sets, used through Xcode's generated symbols (`Color.paper`, `.rubric`; no hand-written Palette file). `Typography` (`.oriorText(.headword)`: system text styles scaled with `Font.scaled(by:)` so Dynamic Type still works, plus `.lineHeight(.multiple(…))`), `Metrics` (`Space`, `Radius`, `ControlSize`), `Glow` (`.glow(.rubric)`: two stacked offset-free shadows), `DesignSpecimenView` (token check; temporary app root until Point exists).
 - `Etymology/`: `EtymologyStore` (GRDB read-only `DatabaseQueue`), `Term`, `Lineage`, `Constellation`, `WordLookup` (NLTagger lemma → fold → terms), `OriginFormatter`.
 - `Camera/`: `CameraSession`, `CameraPreview`, `TextRecognizer`, `ContentWordFilter`, `WordTracker`, `FrameSource`.
   - `CameraSession` is an actor owning the `AVCaptureSession`.
@@ -275,6 +285,8 @@ A New York `Text` overlay is drawn at the word's screen rect. The sheet presents
 - **Performance:** if the shadows are too costly on device, apply `drawingGroup()` to the node layer.
 
 ### Milestones (check in after each)
+
+**Status:** milestones 0–4 done on 2026-09-25 (app setup; full etymology database built, tested and bundled). Next: 5.
 
 | # | Milestone |
 |---|---|
