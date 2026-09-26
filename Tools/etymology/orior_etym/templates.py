@@ -184,8 +184,9 @@ def _split_lang(head: str, default_lang: str, known_langs: set[str]) -> tuple[st
 
 
 def clean_term(term: str) -> str:
-    """'robāt, robāte (also robbath)' -> 'robāt': templates sometimes list variants."""
-    return term.split(", ")[0].split(" (")[0].strip()
+    """'robāt, robāte (also robbath)' -> 'robāt': templates sometimes list variants.
+    Link anchors go too: 'new#Noun' -> 'new'."""
+    return term.split(", ")[0].split(" (")[0].split("#")[0].strip()
 
 
 def _parse_term(spec: str, default_lang: str, known: set[str]) -> Term | None:

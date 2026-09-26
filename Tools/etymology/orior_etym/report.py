@@ -8,9 +8,13 @@ from __future__ import annotations
 
 import json
 import sqlite3
+
+import wordfreq
 from statistics import mean
 
+from . import inflection
 from .paths import APP_DB, REPORTS
+from .text import fold
 
 SPINE_SQL = """
 WITH RECURSIVE spine(id, depth) AS (
@@ -82,6 +86,130 @@ def satellites(db, term_id: int, limit: int = 6) -> list[str]:
     return [r[0] for r in rows]
 
 
+CONTENT_POS = {"noun", "verb", "adj", "adv", "name"}
+
+
+def lookup(db, word: str) -> int | None:
+    """Mirror of the app's WordLookup (Orior/Etymology/WordLookup.swift).
+
+    Candidates in order: the word, its irregular lemma ("geese" -> "goose"), then
+    regular endings removed, twice ("settings" -> "setting" -> "set"). A lowercase
+    or exactly-as-written headword beats a capitalised one ("did" -> "do", not the
+    acronym DID). If the first match has no ancestors but a later candidate does,
+    the later one wins ("asked" -> "ask").
+    """
+    written = word.strip()
+    f = fold(written)
+    if not f:
+        return None
+    candidates = [f]
+    irregular = db.execute("SELECT lemma FROM inflections WHERE fold = ?", (f,)).fetchone()
+    if irregular:
+        candidates.append(irregular[0])
+    for c in list(candidates):
+        for once in inflection.candidates(c):
+            candidates += [once, *inflection.candidates(once)]
+    candidates = list(dict.fromkeys(candidates))
+
+    def matches(c: str, exact: bool) -> list[tuple]:
+        rows = db.execute(
+            "SELECT id, form FROM terms WHERE lang='en' AND fold=? AND flags & 16 ORDER BY homonym, id", (c,)
+        ).fetchall()
+        if exact:
+            rows = [r for r in rows if r[1] == r[1].lower() or r[1] == written]
+        return rows
+
+    def has_ancestors(tid: int) -> bool:
+        return db.execute("SELECT 1 FROM links WHERE child_id = ? LIMIT 1", (tid,)).fetchone() is not None
+
+    for exact in (True, False):
+        first = None
+        for c in candidates:
+            rows = matches(c, exact)
+            if not rows:
+                continue
+            # A base form only overrides when it's a real word (3+ letters), so a
+            # word without ancestors doesn't drift to "ga" from "gas".
+            if has_ancestors(rows[0][0]) and (first is None or len(c) >= 3):
+                return rows[0][0]
+            first = first or rows[0][0]
+        if first is not None:
+            return first
+    return None
+
+
+def reading_coverage(db, n: int = 50_000) -> list[str]:
+    """What a reader pointing the camera at ordinary text would meet.
+
+    Takes the n most common words in real English (wordfreq), resolves each as the
+    app does, keeps content words, and weights each by how often it occurs, so
+    "time" counts far more than "hydrocarbon"."""
+    buckets = {"not found": 0.0, "no ancestor": 0.0, "1 step": 0.0, "2 steps": 0.0,
+               "3–4 steps": 0.0, "5+ steps": 0.0}
+    foreign = recon = with_sats = total = 0.0
+    counted = 0
+    thin: list[tuple[float, str, str]] = []
+    missing: list[tuple[float, str]] = []
+    for word in wordfreq.top_n_list("en", n):
+        if not word.isalpha() or len(word) < 2:
+            continue  # numbers and stray letters aren't lifted
+        weight = wordfreq.word_frequency(word, "en")
+        tid = lookup(db, word)
+        if tid is None:
+            buckets["not found"] += weight
+            total += weight
+            counted += 1
+            missing.append((weight, word))
+            continue
+        pos = db.execute("SELECT pos FROM terms WHERE id=?", (tid,)).fetchone()[0]
+        if pos not in CONTENT_POS:
+            continue
+        rows = spine(db, tid)
+        steps = len(rows) - 1
+        total += weight
+        counted += 1
+        key = ("no ancestor" if steps == 0 else "1 step" if steps == 1 else "2 steps" if steps == 2
+               else "3–4 steps" if steps <= 4 else "5+ steps")
+        buckets[key] += weight
+        if any(r[2] != "en" for r in rows):
+            foreign += weight
+        if any(r[4] for r in rows):
+            recon += weight
+        if steps <= 1:
+            thin.append((weight, word, render(db, tid)))
+        if satellites(db, tid):
+            with_sats += weight
+
+    def pct(x: float) -> str:
+        return f"{100 * x / total:.1f}%"
+
+    out = [
+        "## Reading coverage",
+        "",
+        f"The {n:,} most common words in real English text, looked up as the app does "
+        f"(spelling, irregular forms, regular endings) and limited to content words "
+        f"({counted:,} words). Each word counts by how often it's read, so this is the "
+        "share of *lifts* that land in each bucket.",
+        "",
+        "| What a lift shows | Share of lifts |",
+        "|---|---:|",
+    ]
+    out += [f"| {k} | {pct(v)} |" for k, v in buckets.items()]
+    out += [
+        "",
+        f"- Reaches a non-English ancestor: **{pct(foreign)}**",
+        f"- Reaches a reconstructed root: **{pct(recon)}**",
+        f"- Has at least one satellite: **{pct(with_sats)}**",
+        "",
+        "Most-read words not found: " + ", ".join(w for _, w in sorted(missing, reverse=True)[:40]),
+        "",
+        "Most-read words with at most one step:",
+        "",
+    ]
+    out += [f"- {r}" for _, _, r in sorted(thin, reverse=True)[:40]]
+    return out
+
+
 def main() -> None:
     db = sqlite3.connect(APP_DB)
     meta = dict(db.execute("SELECT key, value FROM meta"))
@@ -149,6 +277,7 @@ def main() -> None:
     ]
     breaks = [h for h in heads if lengths[h[0]] == 1 and not h[3] & 8 and h[4] == 1][:100]
     out.append(", ".join(f"{h[1]}" for h in breaks) or "None.")
+    out += [""] + reading_coverage(db)
     out += ["", "## 200 sample lineages", "", "Every 25th of the 5,000 most frequent headwords.", ""]
     sample = [h for h in heads if h[4] == 1][:5000:25]
     for tid, form, freq, flags, hom in sample:

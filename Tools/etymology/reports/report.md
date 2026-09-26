@@ -6,14 +6,14 @@ Source dump 2026-09-20 · built 2026-09-26 · 113.5 MB · schema v2
 
 | | Headwords | Share |
 |---|---:|---:|
-| English headwords | 525,530 | |
-| Have at least one ancestor | 494,043 | 94.0% |
-| Reach a non-English ancestor | 416,409 | 79.2% |
-| Reach a reconstructed root | 242,087 | 46.1% |
-| Marked origin uncertain/unknown | 34,762 | 6.6% |
-| Mean spine length (nodes) | 5.17 | |
+| English headwords | 526,240 | |
+| Have at least one ancestor | 494,818 | 94.0% |
+| Reach a non-English ancestor | 418,033 | 79.4% |
+| Reach a reconstructed root | 243,238 | 46.2% |
+| Marked origin uncertain/unknown | 34,889 | 6.6% |
+| Mean spine length (nodes) | 5.18 | |
 
-Common words (Zipf ≥ 3, 23,995): 90.1% have an ancestor.
+Common words (Zipf ≥ 3, 24,033): 90.2% have an ancestor.
 
 ## Golden words
 
@@ -38,7 +38,69 @@ Common words (Zipf ≥ 3, 23,995): 90.1% have an ancestor.
 
 Frequent words whose spine has no ancestor at all (top 100 by frequency).
 
-it's, that's, I'll, d'or, john, york, past, r, asked, gonna, you'll, w, co, let's, movie, d'oh, m'yes, u, f, mine, wanna, g, Miles, extra, unit, gotta, insurance, k, t'internet, Mrs, we'll, japan, texas, ain't, Obama, b'y, who's, click, ed, van, joe, henry, jones, johnson, stuck, ca, Williams, jersey, max, ll, cute, ladies, ma, suicide, ma'am, ha, em, adam, Clinton, Drivers, retail, Sydney, manchester, joseph, semi, roman, Islands, improvement, Miami, Drew, jeff, Waters, mini, victoria, kelly, harris, grounds, bags, na, morgan, jane, Dallas, medal, associate, Gary, keys, enterprise, berlin, Kansas, Melbourne, Walter, johnny, josh, bruce, di, conservation, Bones, Lawrence, graham, Gates
+it's, that's, I'll, d'or, john, york, past, r, asked, gonna, you'll, w, co, let's, movie, d'oh, m'yes, u, f, mine, wanna, g, Miles, extra, unit, gotta, insurance, k, t'internet, Mrs, we'll, japan, texas, ain't, Obama, b'y, who's, click, ed, van, joe, henry, jones, johnson, stuck, ca, Williams, jersey, max, ll, cute, ladies, ma, suicide, ma'am, ha, em, adam, Clinton, Drivers, retail, Sydney, manchester, joseph, semi, roman, Islands, improvement, Miami, Drew, jeff, Waters, mini, victoria, kelly, harris, grounds, bags, na, morgan, jane, Dallas, medal, associate, Gary, enterprise, berlin, Kansas, Melbourne, Walter, johnny, josh, bruce, di, conservation, Bones, Lawrence, graham, Gates, Delhi
+
+## Reading coverage
+
+The 50,000 most common words in real English text, looked up as the app does (spelling, irregular forms, regular endings) and limited to content words (47,190 words). Each word counts by how often it's read, so this is the share of *lifts* that land in each bucket.
+
+| What a lift shows | Share of lifts |
+|---|---:|
+| not found | 1.0% |
+| no ancestor | 1.6% |
+| 1 step | 5.7% |
+| 2 steps | 6.5% |
+| 3–4 steps | 18.4% |
+| 5+ steps | 66.8% |
+
+- Reaches a non-English ancestor: **96.3%**
+- Reaches a reconstructed root: **77.1%**
+- Has at least one satellite: **74.4%**
+
+Most-read words not found: non, robert, chris, iii, ryan, davis, gym, fbi, kate, residential, ian, anne, jon, hillary, danny, regulatory, greg, ugh, evans, christopher, amy, marie, jennifer, von, jessica, jamie, jake, hiv, antonio, neil, michelle, jeremy, eddie, stuart, putin, catherine, outta, marcus, julie, carlos
+
+Most-read words with at most one step:
+
+- English **would** → Old English *wolde*
+- English **since** → Middle English *syns*
+- English **big** → Northern Middle English *big*
+- English **might** → Old English *meahte*
+- English **number** → Middle English *number*
+- English **public** → Middle English *publik*
+- English **gett** → Scots *gaet*
+- English **bad** → Middle English *badde* “wicked, evil, vicious; ill-behaved; disloyal, unfaithful; dishonorable, bad” · *origin uncertain*
+- English **national** → Middle French *national*
+- English **far** → Middle English *ferre*
+- English **least** → Middle English *leste* “last; final”
+- English **post** → Middle English *post*
+- English **john**
+- English **york**
+- English **past**
+- English **close** → Middle English *closen* “to close, enclose”
+- English **fun** → Middle English *fonne* “A fool, idiot or moron” · *origin uncertain*
+- English **talking** → Middle English *talkynge*
+- English **gonna**
+- English **ready** → Middle English *redy* “ready”
+- English **former** → Middle English *formere*
+- English **cut** → Middle English *cutten*
+- English **de** → Russian *дэ* “The Cyrillic letter Д, д”
+- English **kill** → Middle English *killen*
+- English **ey** → Middle English *ei*
+- English **won** → Korean *원(圓)*
+- English **st** → English **st. and St**
+- English **english** · *origin uncertain*
+- English **guess** → Middle English *gessen* “to guess; to suppose”
+- English **sent** → Estonian *sent* “cent”
+- English **movie**
+- English **al** → Hindi *आल*
+- English **provide** → Middle English *providen*
+- English **whatever** → Middle English *whatever*
+- English **ok** → English **OK** “Endorsement; approval; acceptance; acquiescence” · *origin uncertain*
+- English **evidence** → Middle English *evidence*
+- English **jam** → Middle English *chammen*
+- English **cup** → Middle English *cuppe*
+- English **november** → English **November from the NATO/ICAO Phonetic Alphabet**
+- English **kill** → Middle English *killen*
 
 ## 200 sample lineages
 
@@ -59,7 +121,7 @@ Every 25th of the 5,000 most frequent headwords.
 - English **general** → Middle English *general* “universal, complete” → Anglo-Norman *general* “general” → Latin *generālis* “general, generic” → Latin *genus* “type, kind” → Proto-Italic **genos* → Proto-Indo-European **ǵénh₁os* “race, lineage” → Proto-Indo-European **ǵenh₁-* “to produce; to beget”
 - English **course** → Middle English *cours* “A charge; a forceful move” → Old French *cours* “route, path” → Latin *cursus* “course of a race” → Latin *currō* “to run” → Proto-Italic **korzō* “to run” → Proto-Indo-European **ḱers-* “to run”
 - English **given** → English **give** “To move, shift, provide something abstract or concrete to someone or something or somewhere” → Middle English *given* → Old English *ġefan* (+ -n)
-- English **almost** → English **most** “Forms the superlative of many adjectives” → Middle English *most* → Old English *mǣst* → Proto-Germanic **maistaz* → Proto-Germanic **maiz* “more, to a greater degree” → Proto-Indo-European **meh₂-* “damp, wet, moist” (+ al-#Etymology_1-)
+- English **almost** → English **most** “Forms the superlative of many adjectives” → Middle English *most* → Old English *mǣst* → Proto-Germanic **maistaz* → Proto-Germanic **maiz* “more, to a greater degree” → Proto-Indo-European **meh₂-* “damp, wet, moist” (+ al-)
 - English **understand** → Middle English *understanden* → Old English *understandan* “to understand” → Proto-West Germanic **understandan* “to stand between, understand” → Proto-Germanic **understandaną* “to stand between, understand” → Proto-Germanic **standaną* “to stand” → Proto-Indo-European **steh₂-* “to stand, stay”
 - English **move** → Middle English *moven* → Old Northern French *movoir* “to move” → Latin *moveō* “move; change, exchange, go in or out, quit” → Proto-Italic **moweō* “to move” → Proto-Indo-European **m(y)ewh₁-* “to move, drive”
 - English **deal** → Middle English *delen* “To separate or split; to deal out” → Old English *dǣlan* “to divide, part” → Proto-West Germanic **dailijan* “to divide” → Proto-Germanic **dailijaną* “to divide, part, deal” → Proto-Germanic **dailiz* “part, deal” → Proto-Indo-European **dʰeh₁-* “to put, place, do, make”
@@ -79,168 +141,168 @@ Every 25th of the 5,000 most frequent headwords.
 - English **seem** → Middle English *semen* “to seem, befit, be becoming” → Old Norse *sœma* “to conform to, beseem, befit” → Proto-Germanic **sōmijaną* “to unite, fit” → Proto-Germanic **sōmiz* “fitting, seemly” · *origin uncertain*
 - English **paper** → Middle English *paper* “paper” → Anglo-Norman *papier* “reed, rush” → Old Catalan *paper* “paper” → Latin *papȳrus* “papyrus” → Ancient Greek *πάπῡρος* “papyrus, paper” · *origin uncertain*
 - English **towards** → English **toward** “In the direction of” → Middle English *toward* “In the direction of; toward” → Old English *tōweard* “toward” → Proto-West Germanic **tōward* “toward” → Proto-West Germanic **tō* (+ -s)
-- English **piece** → Middle English *pece* “piece; morsel; bit” → Old French *piece* “piece, bit, part” → Late Latin *pettia* “fragment” → Gaulish **pettyā* → Proto-Celtic **kʷezdis* “piece, portion” · *origin uncertain*
-- English **respect** → Middle English *respect* → Old French *respect* → Latin *respectus* “a looking back” → Latin *respiciō* “to regard, consider” → Latin *speciō* “observe, watch” → Proto-Italic **spekjō* “to observe, see” → Proto-Indo-European **spéḱyeti* “to be looking at” → Proto-Indo-European **speḱ-* “to look”
-- English **charge** → Middle English *chargen* → Old French *chargier* “to load; to lade” → Late Latin *carricō* “to load” → Latin *carrus* “wheeled vehicle” → Gaulish **karros* “wagon” → Proto-Celtic **karros* “wagon” → Proto-Indo-European **ḱr̥sós* “vehicle” → Proto-Indo-European **ḱers-* “to run”
-- English **text** → Middle English *text* → Old French *texte* → Medieval Latin *textus* “style or texture of a work” → Latin *texō* “to weave” → Proto-Italic **teksō*
-- English **credit** → Middle French *crédit* “belief, trust” → Latin *crēditum* “a loan, credit” → Latin *crēditus* → Latin *crēdō* “to believe” → Proto-Italic **krezðō* “to believe” → Proto-Indo-European **ḱréddʰeh₁ti* “to trust, believe” → Proto-Indo-European **ḱḗr ~ *ḱr̥d-és* “heart”
-- English **consider** → Middle English *consideren* “To consider” → Middle French *considerer* → Latin *cōnsīderō* “to examine, look at or inspect, survey”
-- English **justice** → Middle English *justice* → Old French *justise* “revenge; retribution” → Latin *iūstitia* “righteousness, equity” → Latin *iūstus* “just, lawful, rightful, true, due, proper, moderate” → Archaic Latin *iovestos* → Proto-Indo-European **h₂yew-* “straight, right” → Proto-Indo-European **h₂óyu* “vital force, youthful vigor”
-- English **letter** → Middle English *letter* → Old French *letre* “letter” → Latin *littera* “letter of the alphabet"; in plural, "epistle” → Latin *lītera* “letter” → Old Latin *leitera* → Proto-Indo-European **h₂leyH-* “to smear”
-- English **pre** → English **predrinks** “Alcoholic drinks consumed before a party, pub crawl or other social event” → English **drinks** “A short break in play to allow the players to have a drink, and for quick repairs to be made to equipment or the pitch” → English **drink** “To consume through the mouth” → Middle English *drinken* “to drink” → Old English *drincan* “to drink, swallow up, engulf” → Proto-West Germanic **drinkan* “to drink” → Proto-Germanic **drinkaną* “to drink” → Proto-Indo-European **dʰrenǵ-* “to draw into one's mouth, sip, gulp”
-- English **stock** → Middle English *stok* “trunk of a living tree” → Old English *stocc* “log; stump, tree trunk” → Proto-West Germanic **stokk* “stick, post” → Proto-Germanic **stukkaz* “tree-trunk” → Proto-Germanic **stikaną* “to stick” → Proto-Indo-European **(s)teyg-* “to be sharp; to sting” → Proto-Italic **(s)teigos*
-- English **band** → Middle English *band* “That which obstructs one's free will and free action; a restraint” → Old English *bend* “bond, coil” → Proto-Germanic **bandiz* “band” → Proto-Indo-European **bʰendʰ-* “to tie; bond, band”
-- English **bought** → English **buy** “To obtain in exchange for money or goods” → Middle English *byen* “to buy” → Old English *byċġan* “to buy, pay for, acquire, redeem, ransom, procure, get done, sell” → Proto-West Germanic **buggjan* “to buy” → Proto-Germanic **bugjaną* “to buy” → Proto-Indo-European **bʰewgʰ-* “to bend”
-- English **drink** → Middle English *drink* → Old English *drynċ* “drink; draught” → Proto-Germanic **drunkiz* “drink” → Proto-Germanic **drinkaną* “to drink” → Proto-Indo-European **dʰrenǵ-* “to draw into one's mouth, sip, gulp”
-- English **carry** → Middle English *carien* “to transport” → Anglo-Norman *carier* “to carry” → Latin *carrus* “wheeled vehicle” → Gaulish **karros* “wagon” → Proto-Celtic **karros* “wagon” → Proto-Indo-European **ḱr̥sós* “vehicle” → Proto-Indo-European **ḱers-* “to run”
-- English **teacher** → English **teach** “To pass on knowledge to” → Middle English *techen* “to teach” → Old English *tǣċan* “to show, declare, demonstrate” → Proto-West Germanic **taikijan* → Proto-Germanic **taikijaną* “to show” → Proto-Indo-European **deyḱ-* “to show” (+ -er)
-- English **cell** → Middle English *celle* “cell” → Old English *cell* → Latin *cella* “chamber, small room, compartment” → Proto-Indo-European **ḱel-* “to cover”
-- English **library** → Middle English *librarie* “library, reading room” → Anglo-Norman *librarie* → Old French *librairie* “library” → Latin *librāria* “bookcase; library”
-- English **ride** → Middle English *riden* “To ride on a mount; to move on an animal” → Old English *rīdan* “to ride” → Proto-West Germanic **rīdan* “to ride” → Proto-Germanic **rīdaną* “to ride” → Proto-Indo-European **h₃réydʰh₁eti* “to set in motion, ride”
-- English **square** → Middle English *square* “A square” → Old French *esquarre* “square” → Vulgar Latin **exquadra* → Latin *ēx-* “out” → Latin *ex* “out” → Proto-Italic **eks* → Proto-Indo-European **h₁éǵʰs* “out” → Proto-Indo-European **h₁eǵʰ* “out”
-- English **separate** → Middle English *separaten* “to separate” → Middle English *separat* “separated”
-- English **rose** → Middle English *rose* “rose” → Old English *rōse* “rose” → Latin *rosā* “rose” → Ancient Greek *ῥόδον* “rose” → Proto-Hellenic **wródon* → Proto-Iranian **wardah* “flower, rose”
-- English **shouldn't** → English **should** “Ought to; indicating opinion, advice, or instruction, about what is required or desirable” → Middle English *scholde* → Old English *sċolde* (+ -n't)
-- English **Monday** → Middle English *Monday* “Monday” → Old English *mōnandæġ* “day of the moon” → Proto-West Germanic **mānini dag* → Latin *diēs Lūnae* “Monday” → Ancient Greek *ἡμέρᾱ Σελήνης* “Monday”
-- English **bag** → Middle English *bagge* “A fabric container; a bag, sack, pouch, purse, or wallet” → Old Norse *baggi*
-- English **influence** → Middle English *influence* → Old French *influence* “inundation; flooding; influx of water” → Medieval Latin *īnfluentia* “influence” → Latin *īnfluēns* “flowing in” → Latin *īnfluō* “to flow or run into” → Latin *fluō* “to flow” → Proto-Indo-European **bʰluH-yé-ti*
-- English **bridge** → Middle English *brigge* “bridge” → Old English *bryċġ* “bridge” → Proto-West Germanic **bruggju* “bridge” → Proto-Germanic **brugjǭ* “bridge” → Proto-Indo-European **bʰerw-*
-- English **wake** → Middle English *waken* “to wake, cease from sleep, to be awake” → Old English *wacan* “to awake, arise, originate, to be born” → Proto-West Germanic **wakan* “to wake, be awake, arise” → Proto-Germanic **wakaną* “to wake, be awake, arise” → Proto-Indo-European **weǵ-* “to weave”
-- English **busy** → Middle English *bisy* “Engaged in activity; preoccupied” → Old English *bisiġ* “busy, occupied, diligent” → Proto-West Germanic **bisīg* “diligent; zealous; busy” · *origin uncertain*
-- English **religion** → Middle English *religioun* “religion” → Old French *religion* “religion” → Latin *religiō* “scrupulousness, pious misgivings, superstition, conscientiousness, sanctity, an…” → Proto-Italic **legō* “to care” → Proto-Indo-European **léǵeti*
-- English **arm** → Middle English *arm* “poor, wretched” → Old English *earm* “poor, miserable, pitiful, wretched” → Proto-West Germanic **arm* “arm” → Proto-Germanic **armaz* “arm” → Proto-Indo-European **h₂érmos*
-- English **presence** → Old French *presence* → Latin *praesentia* “a being present” → Latin *praesēns* “present” → Latin *praesum* “to be before something” → Latin *sum* “be” → Proto-Italic **ezom* “to be” → Proto-Indo-European **h₁ésti* “be” → Proto-Indo-European **h₁es-* “to be”
-- English **teaching** → Middle English *teching* → Old English *tǣċing* “the pointing out of a course to be followed; direction; teaching” → Old English *tǣċan* “to show, declare, demonstrate” → Proto-West Germanic **taikijan* → Proto-Germanic **taikijaną* “to show” → Proto-Indo-European **deyḱ-* “to show”
-- English **rain** → Middle English *reyn* “rain” → Old English *reġn* “rain” → Proto-West Germanic **regn* “rain” → Proto-Germanic **regną* “rain” · *origin uncertain*
-- English **terrible** → Middle English *terrible* “terrible” → Old French *terrible* “terrible” → Latin *terribilis* “frightful, dreadful, terrible, horrible” → Latin *terreō* “to frighten” → Proto-Italic **trozeō* “to frighten, scare, terrify” → Proto-Indo-European **troséyeti* “to make scared, afraid” → Proto-Indo-European **tres-* “to tremble”
-- English **environmental** → English **environment** “The surroundings of, and influences on, a particular item of interest” → Middle French *environnement* (+ -al)
-- English **honor** → Middle English *honour* “honour” → Anglo-Norman *honour* → Old French *honor* “honor; honour” → Latin *honor* “honor, repute” → Old Latin *honōs*
-- English **communication** → Middle English *comunicacioun* “Interconnection, interaction; the state of being associated” → Anglo-Norman *communicacion* “communication” → Latin *commūnicātiōnem*
-- English **scientific** → Middle French *scientifique* → Medieval Latin *scientificus* “pertaining to science” → Latin *scientia* “knowledge” → Latin *sciēns* “knowing” → Latin *sciō* “to know” → Proto-Italic **skijō* → Proto-Indo-European **skey-* “to split” → Proto-Indo-European **sek-* “to cut”
-- English **liberal** → Old French *liberal* “appropriate for a free person” → Latin *līberālis* “befitting a freeman” → Latin *līber* “free” → Old Latin *loeber* → Proto-Italic **louðeros* “free” → Proto-Indo-European **h₁léwdʰeros* “free” → Proto-Indo-European **h₁lewdʰ-* “people”
-- English **Ya'an** → Mandarin *雅安*
-- English **task** → Middle English *taske* “task, tax” → Old Northern French *tasque*
-- English **ladies**
-- English **mode** → Old French *mode* → Latin *modus* “measure, due measure, rhythm, melody” → Proto-Italic **modos* → Proto-Indo-European **mod-ós* “measure”
-- English **kingdom** → Middle English *kingdom* “dominion, lordship, rulership” → Old English *cyningdōm* “Royal power or authority; sovereignty or rule” → Proto-Germanic **kuningadōmaz* “realm, kingdom” → Proto-Germanic **kuningaz* “king” → Proto-Germanic **kunją* “race, generation, descent” → Proto-Indo-European **ǵn̥h₁-yó-m* “begotten, birthed”
-- English **typically** → English **typical** “Capturing the overall sense of a thing” → Late Latin *typicalis* → Latin *typicus* “typical” → Latin *typus* “figure, image” → Ancient Greek *τύπος* “mark, impression, type” → Ancient Greek *τύπτω* “to strike” → Proto-Hellenic **túpťō* → Proto-Indo-European **(s)tewp-* “to push, stick” → Proto-Indo-European **(s)tew-* “to push, to hit” (+ -ly)
-- English **relevant** → Scots *relevant*
-- English **newspaper** → English **paper** “A sheet material typically used for writing on or printing on, usually made by draining cellulose fibres from a…” → Middle English *paper* “paper” → Anglo-Norman *papier* “reed, rush” → Old Catalan *paper* “paper” → Latin *papȳrus* “papyrus” → Ancient Greek *πάπῡρος* “papyrus, paper” (+ news) · *origin uncertain*
-- English **danger** → Middle English *daunger* “power, dominion, peril” → Anglo-Norman *dangier* “difficulty; problem” → Vulgar Latin **dominiarium* → Latin *dominium* “property, right of ownership” → Latin *dominus* “master” → Proto-Italic **dom-o/u-nos* “of the house”
-- English **singing** → Middle English *syngyng* “Singing; recital of a song” → Middle English *singen* “To sing; to produce noises with one's voice” → Old English *singan* “to sing” → Proto-West Germanic **singwan* “to sing” → Proto-Germanic **singwaną* “to sing” → Proto-Indo-European **séngʷʰ-e-ti*
-- English **possibility** → Middle English *possibilite* “possibility; option” → Middle French *possibilité* → Old French *possibilité* “possibility” → Latin *possibilitās* “possibility” → Latin *possibilis* “possible” → Latin *possum* “to be able to” → Proto-Italic **possom*
-- English **em**
-- English **personally** → English **personal** “Pertaining to persons” → Middle English *personal* → Anglo-Norman *personel* “personal” → Late Latin *persōnālis* “of a person, personly” → Latin *persōna* “person” (+ -ly) · *origin uncertain*
-- English **grace** → Middle English *grace* “various theological meanings, usually as an attribute of God” → Old French *grace* “grace; favor” → Latin *grātia* “kindness, favour, esteem” → Latin *grātus* “thankful” → Proto-Italic **gʷrātos* “grateful, thankful” → Proto-Indo-European **gʷr̥Htós* “praised” → Proto-Indo-European **gʷerH-* “to praise, welcome”
-- English **assets** → Anglo-Norman *asetz* → Old French *asez* “enough; sufficiently” → Early Medieval Latin *ad satis* “copiously” → Latin *satis* “ample, sufficient” → Proto-Indo-European **séh₂tis* “satiation, satisfaction”
-- English **roof** → Middle English *rhof* → Old English *hrōf* “roof; heaven, sky” → Proto-West Germanic **hrōf* → Proto-Germanic **hrōfą* “roof” → Proto-Indo-European **ḱrapo-* “roof”
-- English **weapon** → Middle English *wepen* “A weapon; an tool of violence” → Old English *wǣpn* “weapon” → Proto-West Germanic **wāpn* “weapon” → Proto-Germanic **wēpną* “weapon” → Proto-Indo-European **wēbnom*
-- English **Michigan** → Ojibwe *mishi-gami*
-- English **anniversary** → Middle English *anniversary* → Medieval Latin *anniversāria*
-- English **pink** · *origin uncertain*
-- English **shipping** → Middle English *schipping* → Old English *sċipian* “to take ship; put in order, equip, man a ship” → Proto-West Germanic **skipōn* “to arrange, set up” → Proto-Germanic **skipōną* “to arrange, equip” → Proto-Germanic **skipą* “ship; tub, vessel” → Proto-Indo-European **skey-* “to split” → Proto-Indo-European **sek-* “to cut”
-- English **semi**
-- English **rid** → Middle English *ridden* “to remove debris, obstructions, etc., from, to clear” → Old English **ryddan*
-- English **visual** → Middle English *visual* → French *visuel* “visual”
-- English **tone** → Middle English *ton* → Latin *tonus* “sound, tone” → Ancient Greek *τόνος* “strain, tension, pitch” → Proto-Hellenic **tónos* “rope, cord” → Proto-Indo-European **tónos* “something stretched” → Proto-Indo-European **ten-* “to stretch, pull”
-- English **effectively** → English **effective** “Having the power to produce a required effect or effects” → French *effectif* “number of members of a group” → Latin *effectīvus* “productive; effective” → Latin *efficiō* “to produce” → Latin *faciō* “to do, make” → Proto-Italic **fakjō* “to make” → Proto-Indo-European **dʰh₁k-yé-ti* “make” (+ -ly)
-- English **regardless** → English **regard** “A steady look, a gaze” → Middle English *regard* → Anglo-Norman *reguard* (+ -less)
-- English **clothing** → Middle English *clothing* “What one wears; clothing, outfit, garments” → Old English **clāþung* “the act of putting on clothes or dressing” → Proto-West Germanic **klaiþungu* “clothing” → Proto-West Germanic **klaiþōn* “to clothe” → Proto-West Germanic **klaiþ* “cloth” → Proto-Germanic **klaiþą* “garment” → Proto-Indo-European **gleyt-* “to cling to, cleave, stick”
-- English **proposal** → English **propose** “To suggest a plan, course of action, etc” → Middle English *proposen* → Anglo-Norman *proposer* “to propose” → Latin *prōpōnō* “place before; offer, propose” → Latin *pōnō* “to lay, place, put” → Proto-Italic **pozinō* (+ -al)
-- English **argue** → Middle English *arguen* → Old French *arguer* → Latin *arguō* “to prove or demonstrate” → Proto-Italic **argus* “bright” → Proto-Indo-European **h₂érǵ-u-s* “white”
-- English **colorado** → Spanish *colorado* “colored” → Latin *colōrātus*
-- English **actress** → English **actor** “Someone who institutes a legal suit; a plaintiff or complainant” → Middle English *actour* “An actor, doer” → Latin *āctor* “doer, agent” → Latin *āctus* “a cattle drive; a cattle path; units of length and area” → Latin *agō* “to do” → Proto-Italic **agō* “to drive” → Proto-Indo-European **h₂éǵeti* “to be driving” → Proto-Indo-European **h₂eǵ-* “to drive” (+ -ess)
-- English **covering** → English **cover** “A lid” → Middle English *coveren* “to cover” → Old French *covrir* “to cover” → Latin *cooperiō* “to cover completely” → Latin *operiō* “cover” → Proto-Italic **opweriō* → Proto-Indo-European **h₁épi* “at; near; on” (+ -ing)
-- English **thread** → Middle English *thred* “thread” → Old English *þrǣd* “thread” → Proto-Germanic **þrēduz* “thread, twisted fibre” → Proto-Germanic **þrēaną* “to twist, turn” → Proto-Indo-European **tréh₁-e-ti*
-- English **kelly**
-- English **horror** → Middle English *horer* → Old French *horror* “horror or terror” → Latin *horror* “a bristling, a shaking, trembling as with cold or fear, terror” → Proto-Italic **horzōs*
-- English **stomach** → Middle English *stomak* “The stomach or guts” → Old French *estomac* “stomach” → Latin *stomachus* “gullet, alimentary canal” → Ancient Greek *στόμαχος* “throat, gullet”
-- English **architecture** → French *architecture* “architecture” → Latin *architectūra* “architecture” → Latin *architectus* “architect” → Ancient Greek *ἀρχιτέκτων* “architect” → Ancient Greek *τέκτων* “carpenter, joiner, maker” → Proto-Hellenic **téktōn* → Proto-Indo-European **tétḱō* “idem” → Proto-Indo-European **tetḱ-* “to cut, fashion” → Proto-Indo-European **teḱ-* “to make”
-- English **remote** → Middle English *remote* → Old French *remot* → Latin *remōtus* “remote, distant, far off”
-- English **mum** → Middle English *mum*
-- English **smooth** → Middle English *smothe* “smooth” → Old English *smēþe* “smooth” → Proto-West Germanic **smanþī* “flat, smooth, soft” · *origin uncertain*
-- English **dean** → Middle English *den* “A dean” → Anglo-Norman *deen*
-- English **entrance** → Middle French *entrance* “entry” → Middle French *entrer* “to enter” → Old French *entrer* “to enter” → Latin *intrō* “enter” → Latin *intrā* “within” → Proto-Indo-European **h₁énteros* “inner, what is inside” → Proto-Indo-European **h₁én* “in”
-- English **shell** → Middle English *schelle* → Old English *sċel* → Proto-West Germanic **skallju* “scale, shell” → Proto-Germanic **skaljō* “shell; husk; rind; peel” → Proto-Indo-European **skol-yeh₂*
-- English **mill** → Middle English *mylne* “mill” → Old English *mylen* “mill” → Proto-West Germanic **mulīnu* “mill” → Late Latin *molīna* → Latin *molō* “grind, mill” → Proto-Italic **melō* “to grind” → Proto-Indo-European **mélh₂-ti*
-- English **defensive** → Middle French *défensif*
-- English **settle** → Middle English *setlen* → Old English *setlan* “to settle, seat, put to rest” → Old English *setl* “seat” → Proto-Germanic **setlaz* “a seat; arm-chair” → Proto-Indo-European **sedlo-*
-- English **introduce** → Middle English *introducen* → Old French *introduire* → Latin *intrōdūcō* “to lead in” → Latin *dūcō* “to lead, conduct, draw” → Proto-Italic **doukō* “to lead” → Proto-Indo-European **déwkti* “to pull, to draw” → Proto-Indo-European **dewk-* “to tug, draw”
-- English **fate** → Middle English *fate* → Latin *fāta* “prediction” → Proto-Italic **fāōr* “to speak” → Proto-Indo-European **bʰéh₂ti* “to speak” → Proto-Indo-European **bʰeh₂-* “to shine”
-- English **script** → Middle English *scrit* “writing; document; scroll” → Old French *escrit* → Latin *scriptus*
-- English **luxury** → Middle English *luxurie* “Lustfulness; sexual desire or attraction” → Old French *luxurie* → Latin *lū̆xuria* “rankness, luxury” → Latin *lū̆xus* “excess” → Proto-Italic **luksos* → Proto-Indo-European **lug-sό-s*
-- English **ann** → Latin *annata* “income of a year; income of half a year”
-- English **principle** → Middle English *principle* → Old French *principe* → Latin *prī̆ncipium* “beginning, foundation” → Latin *prī̆nceps* “first head” → Latin *prīmus* “first” → Proto-Italic **prīzmos* “foremost, first” → Proto-Italic **pri* “before” → Proto-Indo-European **preh₂-* “before; in front” → Proto-Indo-European **per-* “to go through, carry forth, try”
-- English **alert** → French *alerte* “alert” → Old French *a l'herte* “on the watch, on guard” → Italian *all'erta* “to the height”
-- English **arena** → Latin *arēna* “sand; arena” → Old Latin *hasēna*
-- English **Ukraine** → Polish *Ukraina* “Ukraine” → Old East Slavic *оукраина* “borderland” → Proto-Slavic **ukràjina* “borderland” → Proto-Slavic **kràjь* “edge, end” → Proto-Slavic **krojìti* “to cut” → Proto-Balto-Slavic **krájīˀtei* → Proto-Indo-European **kroyh₁-eye-ti* (+ Украи́на)
-- English **humanity** → Middle English *humanyte* “The condition or behaviour of humans; human nature” → Old French *humanité* “humanity; humankind” → Latin *hūmānitās* “humaneness, humane conduct, philanthropy, benevolence, kindliness” → Latin *hūmānus* “human” → Latin *homō̆* “man” → Proto-Italic **hemō* “man” → Proto-Indo-European **ǵʰmṓ* “earthling” → Proto-Indo-European **dʰéǵʰōm* “earth” → Proto-Indo-European **dʰeǵʰ-*
-- English **toilet** → Middle French *toilette*
-- English **define** → Middle English *definen* → Old French *definer* “to finish; to end” → Latin *dēfīniō* “limit, settle, define” → Latin *fīniō* “to finish” → Medieval Latin *fīnis* “a payment in settlement or tax” · *origin uncertain*
-- English **boards** → English **board** “A relatively long, wide and thin piece of any material, usually wood or similar, often for use in construction or…” → Middle English *boord* → Old English *bord* “board” → Proto-West Germanic **bord* “board” → Proto-Germanic **burdą* “board, plank; edge; table” → Proto-Indo-European **bʰers-* “tip, top”
-- English **toy** → Middle English *toye* “amorous play, piece of fun or entertainment”
-- English **fifty** → Middle English *fifty* “fifty” → Old English *fīftiġ* “fifty” → Proto-Germanic **fimf tigiwiz* “five tens” → Proto-Germanic **teguz* “group of ten” → Proto-Indo-European **déḱm̥-t(-s) ~ *dḱm̥-t-és* “group of ten, decad”
-- English **estimate** → Middle English *estimat*
-- English **disabled** → English **disable** “To render unable; to take away an ability of, as by crippling” → English **able** “Having the necessary powers or the needed resources to accomplish a task” → Middle English *able* “capable, expert, qualified, skilful, competent” → Old Northern French *able* “able; capable” → Latin *habilis* “easily managed, held, or handled; apt; skillful” → Latin *habeō* “to have” → Proto-Italic **habēō* → Proto-Indo-European **gʰeh₁bʰ-* “to grab, to take” (+ -ed)
-- English **pump** → Middle English *pumpe* → Middle Dutch *pompe* “pipe, water conduit”
-- English **feeding** → English **feed** “To give food to eat” → Middle English *feden* “to provide for; to maintain” → Old English *fēdan* “to feed” → Proto-West Germanic **fōdijan* “to feed” → Proto-Germanic **fōdijaną* “to feed” → Proto-Indo-European **peh₂-* “to guard, graze, feed”
-- English **frequent** → Old French *frequent* “frequent; often” → Latin *frequēns* “crowded, crammed, frequent, repeated, etc” → Proto-Italic **frekʷents* → Proto-Indo-European **bʰrekʷ-* “to cram together”
-- English **isis**
-- English **guardian** → Middle English *gardein* “guardian, guard; one who is given the responsibility of protection” → Old French *guardein* “protector; guardian; someone who keeps watch”
-- English **equality** → Middle French *equalité* “equality” → Latin *aequālitās* “equality, similarity, uniformity” → Latin *aequālis* “equal” → Latin *aequus* “equal” → Old Latin *aiquos* → Proto-Italic **aikʷos*
-- English **lion** → Middle English *lyoun* “lion” → Old French *lion* “lion” → Latin *leō* “lion” → Ancient Greek *λέων* “lion”
-- English **tribute** → Middle English *tribut* → Middle French *tribut* → Latin *tribūtum* “tribute”
-- English **functional** → English **function** “What something does or is used for” → Middle French *function* “function” → Old French *fonction* → Latin *fūnctiō* “performance, execution” → Latin *fungor* “to perform, discharge a duty” → Proto-Italic **fungōr* → Proto-Indo-European **bʰewg-* “to enjoy, benefit” (+ -al)
-- English **consistently** → English **consistent** “Of a regularly occurring, dependable nature” → Latin *cōnsistēns* “halting, pausing etc” → Latin *cōnsistō* “stop, stand” → Latin *sistō* “to bring to a stand, stop” → Proto-Italic **sistō* “to stand” → Proto-Indo-European **stísteh₂ti* “to be standing up, to be getting up” → Proto-Indo-European **steh₂-* “to stand, stay” (+ -ly)
-- English **usage** → Middle English *usage* → Old French *usage* “usage; use” → Old French *user* “to use; to employ; to make use of” → Early Medieval Latin *ūsāre* → Early Medieval Latin *ūsō* “to use” → Latin *ūsus* “use” → Latin *ūtor* “use” → Proto-Italic **oitōr* “to use, employ” → Proto-Indo-European **h₃eyt-* “to take along, fetch”
-- English **strict** → Latin *strictus* “tightened, compressed, having been tightened” → Proto-Italic **strigtos* → Proto-Indo-European **strig-tó-s*
-- English **parker** → English **park** “An area of land set aside for environment preservation or recreation” → Middle English *park* “enclosure” → Old French *parc* “livestock pen” → Early Medieval Latin *parricus* “fence” → Frankish **parruk* “enclosure, pen, fence” (+ -er) · *origin uncertain*
-- English **amateur** → French *amateur* “lover of something” → Latin *amātor* “lover” → Latin *amō* “love” → Proto-Italic **amāō* “to get hold of” → Proto-Indo-European **h₃emh₃-* “to seize, take hold; swear”
-- English **longest** → English **long** “Having much distance in space from one end to the other” → Middle English *long* “Long; having great length” → Old English *long* → Proto-West Germanic **lang* “long” → Proto-Germanic **langaz* “long” → Proto-Indo-European **dlongʰos* “long” (+ -est)
-- English **Ontario** → Wyandot *ontari꞉io* → Proto-North Iroquoian **-õtaɹeʔ* “to be a lake” → Proto-Iroquoian **-õːtaɹiʔ* “lake”
-- English **transformation** → Middle English *transformacioun* “shapeshifting, metamorphosis” → Middle French *transformation* → Late Latin *trānsfōrmātiō* “transformation” → Latin *fōrmātiō* “The act of shaping, forming or fashioning” → Latin *fōrmō* “shape, form, fashion” → Latin *fōrma* “shape, figure, image, outline, plan, mold, frame, case, etc., manner, sort…” → Ancient Greek *μορφή* “shape, form” · *origin uncertain*
-- English **operational** → English **operation** “The method by which a device performs its function” → Middle English *operacioun* “operation” → Old French *operacion* “action; act; operation” → Latin *operātiō* “operation” → Late Latin *operor* “to work, labor” → Latin *operātus* “efficacious, effective” → Latin *opera* “work, labor” → Latin *opus* “work, labor” → Proto-Italic **opos* “work” → Proto-Indo-European **h₃épos* “work” → Proto-Indo-European **h₃ep-* “to work; produce in abundance” (+ -al)
-- English **Jerusalem** → Old English *Hierusalem* “Jerusalem” → Late Latin *Hierūsalēm* “Jerusalem” → Ancient Greek *Ἱερουσᾱλήμ* “Jerusalem” → Hebrew *יְרוּשָׁלַיִם* “Jerusalem” → Biblical Hebrew *שָׁלֵם* “the Canaanite god Shalem”
-- English **transit** → Latin *trānseō* “to go across, pass in, pass through” → Latin *eō* “to go” → Proto-Italic **eō* “to go” → Proto-Indo-European **h₁ey-* “to go”
-- English **boot** → Middle English *boote* → Old French *bote* “a high, thick shoe” → Frankish **bautan* “to hit, beat” → Proto-Germanic **bautaną* “to hit, strike, beat” → Proto-Indo-European **bʰew-* “to grow, swell”
-- English **insight** → English **sight** “The sense or faculty by which objects are perceived through the agency of light; the sense by which we see” → Middle English *sighte* “sight” → Old English *sihþ* “something seen; vision” → Proto-West Germanic **sihti* “seeing, sight” → Proto-West Germanic **sehwan* “to see” → Proto-Germanic **sehwaną* “to see” → Proto-Indo-European **sekʷ-* “to see, notice” (+ in-)
-- English **Stanley** → Old English *stān* “stone” → Proto-West Germanic **stain* “stone” → Proto-Germanic **stainaz* “stone” → Proto-Indo-European **steyh₂-* “to stiffen” → Proto-Indo-European **steh₂-* “to stand, stay”
-- English **grain** → Middle English *greyn* “A seed; any kind of planting body” → Old French *grain* “grain” → Latin *grānum* “seed” → Proto-Italic **grānom* “grain” → Proto-Indo-European **ǵr̥h₂nóm* “grain” → Proto-Indo-European **ǵr̥h₂-nós*
-- English **lap** → Middle English *lappen* “to fold, wrap” → Old English **wlappan* → Proto-Germanic **wlapp-* “to turn, roll, wind, fold, wrap” → Proto-Indo-European **werb-* “to bend, turn”
-- English **sadly** → Middle English *sadly* “totally, completely, deeply” → Middle English *sad* “sated, weary” → Old English *sǣd* “satisfied, full, sated, unable to handle more, weary” → Proto-West Germanic **sād* “sated” → Proto-Germanic **sadaz* “sated, satisfied” → Proto-Indo-European **sh₂-tó-s*
-- English **couch** → Middle English *couchen* “To lie upon a bed or couch; to recline oneself” → Old French *couchier* “lay down” → Latin *collocō* “set in place” → Latin *locō* “put, place, set” → Latin *locus* “a place” → Old Latin *stlocus* → Proto-Italic **stlokos* → Proto-Indo-European **stel-* “to place, put, post, stand”
-- English **partial** → Middle English *partiall* → Old French *parcial* “biased or particular”
-- English **ours** → Middle English *oures* “First-person plural possessive pronoun: ours, of us” → Middle English *oure* “First-person plural genitive determiner: our” → Old English *ūre* “our” → Proto-Germanic **unseraz* “of us, our” → Proto-Indo-European **wéy* “we”
-- English **determination** → Middle English *determinacion* → Old French *determinacion* “outcome” → Latin *dēterminātiō* “boundary” → Latin *dēterminō* “to bound, limit, prescribe, fix, determine” → Latin *terminō* “to limit” → Latin *terminus* “a bound, boundary, limit, end” → Proto-Italic **term(e)nos* “boundary stone” → Proto-Italic **termn̥* “boundary stone” → Proto-Indo-European **térmn̥* “stump, end, boundary” → Proto-Indo-European **terh₂-* “to cross”
-- English **Halloween**
-- English **soup** → Middle English *soupe* “A meal consisting of sopped bread with soup, stock, gravy or broth poured over…” → Old French *soupe* → Late Latin *suppa* “sopped bread” → Proto-Germanic **supô* “soup, broth” → Proto-Germanic **sūpaną* “to drink; sip; slurp; gulp” → Proto-Germanic **suppōną* “to soak” → Proto-Indo-European **sewH-* “to bear; give birth” → Proto-Indo-European **sew-* “to bend, to cut, to drive”
-- English **compromise** → Middle French *compromis* → Late Latin *comprōmissum* “a compromise, originally a mutual promise to refer to arbitration” → Latin *compromissus*
-- English **cow** → Middle English *cow* “A cow” → Old English *cū* “cow” → Proto-West Germanic **kō* “cow” → Proto-Germanic **kōz* “cow” → Proto-Indo-European **gʷṓws* “cow”
-- English **pile** → Middle English *pyle* “pillar; pile, heap, stack” → Old French *pile* → Latin *pīla#pillar-pier-Latin* “pillar, pier” → Italian *pila* “pile” → Latin *pīla* “ball” → Proto-Italic **pistlā* → Proto-Indo-European **pis-tlo-*
-- English **justify** → Middle English *justifien* → Old French *justifier* “to show to be innocent” → Latin *iūstificō* “to act justly” → Latin *iūstus* “just, lawful, rightful, true, due, proper, moderate” → Archaic Latin *iovestos* → Proto-Indo-European **h₂yew-* “straight, right” → Proto-Indo-European **h₂óyu* “vital force, youthful vigor”
-- English **mt** → English **mitochondrial** “Of, or relating to mitochondria” → English **mitochondria** “mitochondrion”
-- English **disc** → French *disque* “disc” → Latin *discus* “disk” → Ancient Greek *δίσκος* “disk, quoit, platter”
-- English **gentlemen** → English **gentleman** “Any well-bred, well-mannered, or charming man” → Middle English *gentilman* “gentleman” → Middle English *man* “man, human” → Old English *mann* “human being, person, man” → Proto-West Germanic **mann* “man” → Proto-Germanic **mann-* “man” → Proto-Indo-European **mon-* “human being, man”
-- English **entity** → Medieval Latin *entitās* “entity” → Late Latin *ēns* “thing” → Latin *sum* “be” → Proto-Italic **ezom* “to be” → Proto-Indo-European **h₁ésti* “be” → Proto-Indo-European **h₁es-* “to be”
-- English **Richmond** → Middle English *Rychemund* “Richmond” → Middle English *mund* “Might, ability, or skill” → Old English *mund* “hand, hand of protection, protector, guardianship” → Proto-West Germanic **mundu* “protection, protector” → Proto-Germanic **mundō* “protection” → Proto-Indo-European **mh₂-nt-éh₂* “the beckoning one”
-- English **proportion** → Middle English *proporcion* → Old French *proportion* → Latin *prōportiō* “comparative relation, proportion, symmetry, analogy” → Latin *portiō* “a share, part, portion, relation, proportion” → Latin *ratiō* “reason, calculation” → Latin *ratus* “reckoned” → Latin *reor* “to reckon, calculate” → Proto-Italic **rēōr* “to reckon, calculate” → Proto-Indo-European **h₂reh₁-* “to think” → Proto-Indo-European **h₂er-* “to join, fit together” → Proto-Italic **ōrāō* “to orate, announce”
-- English **rage** → Middle English *rage* → Anglo-Norman *rage* “rage; ire; fury” → Late Latin *rabia* → Latin *rabiēs* “anger, fury” → Latin *rabiō* “to rave, be mad” · *origin uncertain*
-- English **humble** → Middle English *humble* → Old French *humble* → Latin *humilis* “low, slight, hence mean, humble” → Latin *humus* “ground” → Proto-Italic **homos* → Proto-Indo-European **ǵʰémi*
-- English **shark** → Middle English *shark* “shark”
-- English **purely** → English **pure** “Free of flaws or imperfections; unsullied” → Middle English *pure* “pure, unadulterated, undiluted, untarnished” → Old French *pur* “pure” → Latin *pūrus* “clean, free from dirt or filth, unmixed, plain” → Proto-Italic **pūros* → Proto-Indo-European **pewH-* “pure” (+ -ly)
-- English **dairy** → Middle English *deyerie* “dairy, dairy farm” → Anglo-Norman *deyerie* “dairy” → Anglo-Norman *deye* “dairymaid”
-- English **lawsuit** → English **suit** “A set of clothes to be worn together, now especially a man's matching jacket and trousers, or a similar outfit for a…” → Middle English *sute* “Clothes or clothing; especially those that match” → Anglo-Norman *suite* “pursuit” → Old French *siute* → Vulgar Latin **sequita* → Latin *sequor* “follow” → Proto-Italic **sekʷōr* “to follow, come/go after” → Proto-Indo-European **sékʷetor* “to be following” → Proto-Indo-European **sekʷ-* “to see, notice” (+ law)
-- English **karen** → English **Karen** “A member of a diverse ethnic group originating in Myanmar and Thailand” → Burmese *ကရင်* “Karen” → Mon *ကရေင်* “Karen, Kayin”
-- English **confirmation** → Middle English *confirmacioun* “confirmation” → Old French *confirmacion* → Latin *cōnfirmātiō* “confirmation, verification” → Latin *cōnfirmō* “to make firm, strengthen, establish” → Latin *firmō* “to make firm, to confirm” → Latin *firmus* “strong, steady” → Proto-Italic **fermos* → Proto-Indo-European **dʰer-mo-s* “holding”
-- English **cartoon** → French *carton* “sketch, cardboard, card” → Italian *cartone* “cardboard, carton, box” → Italian *carta* “paper” → Latin *charta* “paper, card, map” → Ancient Greek *χάρτης* “paper, papyrus” → Proto-Indo-European **ǵʰer-* “bowels”
-- English **te**
-- English **lo** → Middle English *lo*
-- English **tremendous** → Latin *tremendus* “fearful, terrible” (+ -ous)
-- English **accommodation** → French *accommodation* “accommodation” → Latin *accommodātiō* “adjustment, accommodation, compliance” → Latin *accommodō* “to fit or adapt something to something else, lay, put or hang on, attach” → Latin *commodō* “adapt, put in order” → Latin *commodum* “profit, convenience” → Latin *commodus* “suitable, fit, convenient” → Latin *modus* “measure, due measure, rhythm, melody” → Proto-Italic **modos* → Proto-Indo-European **mod-ós* “measure”
-- English **observe** → Middle French *observer* → Old French *observer* → Latin *observō* “to watch” → Latin *servō* “save; preserve” → Latin *servus* “slave; servant” → Old Latin *servōs* → Proto-Italic **serwos* “guardian” → Proto-Indo-European **ser-* “to bind, put together, to line up”
-- English **martial** → Middle English *martial*
-- English **slim** → Dutch *slim* “bad, sly, clever” → Middle Dutch *slim* “bad, crooked” → Old Dutch **slimb*
-- English **ellen** → Middle English *elne* “An ell” → Old English *ellen* “zeal, strength, power, vigor, valor, courage, fortitude, strife, contention” → Proto-West Germanic **alljan* “zeal” → Proto-Germanic **aljaną* “zeal, power, courage” → Proto-Indo-European **h₂el-* “to grow, nourish”
-- English **comeback** → English **come back** “To return to a place”
-- English **bi** → English **bisexual** “Sexually attracted to both opposite-sex and same-sex individuals” → English **bi-** “Two in number” → Latin *bi-* “two” → Proto-Italic **dwi-* “two, bi-, di-” → Proto-Indo-European **dwi-* “apart, asunder, in two” → Proto-Indo-European **dwóh₁* “two”
-- English **Yorkshire** → Middle English *Yorkschire* “Yorkshire” → Middle English *schire* “region, shire, county” → Old English *sċīr* “county” → Proto-West Germanic **skīru* “office, district” → Proto-Indo-European **(s)ker-* “to cut, divide”
+- English **minister** → Middle English *ministre* “A hireling or secretary; one who serves and assists another” → Old French *ministre* → Latin *minister* “an attendant, servant, assistant, a priest's assistant or other under official” → Proto-Italic **minosteros* “lesser, smaller” → Proto-Italic **minōs* “less” → Proto-Italic **minuō* “to lessen, make smaller” → Proto-Indo-European **minéwti* “to lessen” → Proto-Indo-European **mey-* “to change, exchange, share” → Proto-Celtic **mānis* → Proto-Indo-European **meh₂-* “damp, wet, moist”
+- English **river** → Middle English *ryver* “A river” → Anglo-Norman *riviere* “river” → Early Medieval Latin *rīpāria* “littoral, riverbank” → Latin *rīpārius* “of a riverbank” → Latin *rīpa* “river bank” → Proto-Italic **reipā* “river bank” → Proto-Indo-European **h₁réypeh₂* “steep slope”
+- English **store** → Middle English *store* “supplies, provisions” → Old English *stōr* “tall, great, mighty, strong” → Proto-West Germanic **stōr* “big” → Proto-Germanic **stōraz* “big, large” → Proto-Indo-European **steh₂-r-os* “large, big, thick; old”
+- English **potential** → Late Latin *potentiālis* “force, power” → Latin *potentia* “power” → Latin *potēns* “powerful, strong, potent” → Proto-Italic **potēnts*
+- English **focus** → Latin *focus* “hearth, fireplace” → Proto-Indo-European **bʰeh₂-* “to shine”
+- English **contact** → Latin *contāctus* “a touching; contact, touch” → Latin *contingō* “touch on the sides, border” → Latin *tangō* “to touch” → Proto-Italic **tangō* “to touch” → Proto-Indo-European **teh₂g-* “to touch”
+- English **photo** → English **photograph** “A picture created by projecting an image onto a photosensitive surface such as a chemically treated plate or film, CCD…” → English **photo-** “light, electromagnetic radiation” → Ancient Greek *φωτο-*
+- English **product** → Middle English *product* → Latin *prōductus* → Latin *prōdūcō* “to lead or bring forth, forward or out” → Latin *dūcō* “to lead, conduct, draw” → Proto-Italic **doukō* “to lead” → Proto-Indo-European **déwkti* “to pull, to draw” → Proto-Indo-European **dewk-* “to tug, draw”
+- English **german** → Old French *germain* → Latin *germānus* “of brothers or sisters” → Latin *germen* “bud, seed, embryo” → Proto-Italic **genamen* → Proto-Indo-European **ǵénh₁mn̥* “offspring”, “seed” → Proto-Indo-European **ǵenh₁-* “to produce; to beget”
+- English **y'ever** → English **you** “The people spoken, or written to, as an object” → Middle English *you* → Old English *ēow* “you” → Proto-West Germanic **iwwi* “you” → Proto-Germanic **iwwiz* “you”
+- English **Africa** → Middle English *Affrike* → Latin *Āfricus*
+- English **sweet** → Middle English *soot* “soot” → Old English *swēte* “sweet” → Proto-West Germanic **swōtī* “sweet” → Proto-Germanic **swōtuz* “sweet” → Proto-Indo-European **swéh₂dus* “sweet” → Proto-Indo-European **sweh₂d-* “sweet”
+- English **disease** → Middle English *disese* → Anglo-Norman *desese* → Old French *desaise* “disease” → Old French *eise* “Elbow room, empty space; opportunity” → Latin *adiacēns* → Latin *adiaceō* “to lie beside, at, near or next to” → Latin *iaceō* “lie” → Latin *iaciō* “I throw” → Proto-Italic **jak-i-* → Proto-Indo-European **(H)ih₁-k-(i-)*
+- English **crime** → Middle English *cryme* “A criminal action or decision; that which is against the law” → Old French *crime* → Latin *crīmen* “crime” → Proto-Italic **kreimən* → Proto-Indo-European **kréymn̥*
+- English **responsible** → Middle French *responsable* → Old French *responsable* → Latin *responsus*
+- English **camera** → Latin *camera* “chamber” → Ancient Greek *καμάρᾱ* “vaulted chamber” → Proto-Iranian **kamarā*
+- English **murder** → Middle English *murder* → Old English *morþor* “secret slaying, unlawful killing” → Frankish **morþr* “murder” → Proto-Germanic **murþrą* “murder” → Proto-Indo-European **mer-* “to sparkle, gleam”
+- English **attempt** → Middle English *attempten* → Old French *atempter* → Latin *attemptō*
+- English **investment** → English **invest** “To spend money, time, or energy on something, especially for some benefit or purpose; used with in” → Middle French *investir* → Latin *investiō* “to clothe in” → Latin *vestiō* “to dress, clothe, vest” → Latin *vestīs* “clothes, apparel” → Proto-Italic **westis* “clothing” → Proto-Indo-European **wéstis* “clothing” → Proto-Indo-European **wes-* “moist, damp, wet” (+ -ment)
+- English **mouth** → Middle English *mouth* “mouth” → Old English *mūþ* “mouth” → Proto-West Germanic **munþ* “mouth” → Proto-Germanic **munþaz* “mouth” → Proto-Indo-European **mn̥-tó-s*
+- English **jack** → English **Jack** “A unisex given name derived from a pet form of the name John” → Middle English *Jak* → Anglo-Norman *Jakke* → Middle Dutch *Janke*
+- English **louis** → French *louis* “a louis”
+- English **http** → English **HTTP** → English **Hypertext Transfer Protocol** “An application layer protocol in the Internet protocol suite model for distributed, collaborative, and hypermedia…”
+- English **bet** → Middle English *bet* “something better, advantage, luck” → Old English *bēot* “promise, vow, boast”
+- English **gift** → Middle English *yifte* “gift” → Old English *ġift* “marriage payment, dowry” → Old Norse *gipt* “gift, dowry” → Proto-Germanic **giftiz* “giving, gift” → Proto-Germanic **gebaną* “to give” → Proto-Indo-European **gʰebʰ-* “to give”
+- English **dear** → Middle English *dere* “fierce, severe, hard, deadly” → Old English *dēore*
+- English **stick** → Middle English *sticke* → Old English *sticca* “stick; peg; beam, rod” → Proto-West Germanic **stikkō* “stick, pole” → Proto-Germanic **stikkô* “pole, stick” → Proto-Germanic **stikkōną* “to pierce, prick, be sharp” → Proto-Indo-European **stignéh₂-*
+- English **farm** → Middle English *fermen* “To cleanse; to scour” → Old French *fermer* “to let out for a fixed payment, lease, rent” → Latin *firmō* “to make firm, to confirm” → Latin *firmus* “strong, steady” → Proto-Italic **fermos* → Proto-Indo-European **dʰer-mo-s* “holding”
+- English **buying** → English **buy** “To obtain in exchange for money or goods” → Middle English *byen* “to buy” → Old English *byċġan* “to buy, pay for, acquire, redeem, ransom, procure, get done, sell” → Proto-West Germanic **buggjan* “to buy” → Proto-Germanic **bugjaną* “to buy” → Proto-Indo-European **bʰewgʰ-* “to bend” (+ -ing)
+- English **Spanish** → Middle English *Spanisch* “Spanish” → Middle English *Spaynisch* “Spanish” → Middle English *Spayne* “Spain; the Iberian Peninsula” → Anglo-Norman *Espayne* → Late Latin *Spania* → Latin *Hispānia* “Hispania” → Punic *אי שפן* “coast of hyraxes”
+- English **closer** → English **close** “To remove or block an opening, gap or passage through” → Middle English *closen* “to close, enclose” (+ -er)
+- English **ill** → Middle English *ille* “evil; wicked” → Old Norse *íllr* “evil, bad” → Proto-Germanic **ilhilaz* “evil, bad” → Proto-Indo-European **h₁elḱ-*
+- English **path** → Middle English *path* “An informal or unpaved path or trail; a track” → Old English *pæþ* “path, track” → Proto-West Germanic **paþ* “path” → Proto-Germanic **paþaz* “path”
+- English **museum** → Latin *mūsēum* “library, study” → Ancient Greek *Μουσεῖον* “the shrine of the Muses, the seat or haunt of the Muses” → Ancient Greek *Μοῦσα* “Muse” → Proto-Indo-European **men-* “to stay”
+- English **border** → Middle English *bordure* “An edge, boundary, or demarcation” → Old French *bordeure*
+- English **suddenly** → English **sudden** “Occurring quickly with little or no warning or expectation; instantly” → Middle English *sodeyn* “Sudden; happening or developing without buildup or non-gradually” → Anglo-Norman *sodein* “sudden; quickly with little or no warning” → Vulgar Latin **subitānus* → Latin *subitāneus* “sudden” → Latin *subitus* “sudden; unexpected” (+ -ly)
+- English **weren't** → English **were** “simple subjunctive of be” → Middle English *were* → Old English *wer* “weir” → Proto-West Germanic **warjan* “to ward off” → Proto-Germanic **warjaną* “to defend, protect, ward off” → Proto-Indo-European **wēr-* “to close, cover, protect, save, defend” (+ -n't)
+- English **route** → Middle English *route* “route” → Old French *rote* “route, path” → Latin *rupta via* “a path made by force”
+- English **leg** → Middle English *leg* “leg, limb” → Old Norse *leggr* “leg, calf, bone of the arm or leg, hollow tube, stalk” → Proto-Germanic **lagjaz* “leg, thigh” → Proto-Indo-European **(ǝ)lak-*
+- English **listening** → English **listen** “To use one's sense of hearing and auditory cognition in an intentional way” → Middle English *listenen* → Old English *hlysnan* “to listen” → Proto-Germanic **hlusnijaną* (+ -ing)
+- English **maintain** → Middle English *mayntenen* → Old French *maintenir* “to maintain” → Old French *tenir* “to possess; to have” → Early Medieval Latin *teniō* → Latin *teneō* “to hold” → Proto-Italic **tenēō* “to hold” → Proto-Indo-European **ten-* “to stretch, pull”
+- English **phase** → New Latin *phasis* “phase” → Ancient Greek *φάσις* “statement, proposition” → Ancient Greek *φαίνω* “to appear” → Proto-Hellenic **pʰáňňō* “to appear” → Proto-Indo-European **bʰh₂-n-yé-ti*
+- English **vision** → Middle English *visioun* “A vision; an illusory image, apparition or mirage” → Anglo-Norman *visioun* → Old French *vision* “vision” → Latin *vīsiō* “vision, seeing” → Latin *vīsus* “vision, sight” → Proto-Italic **wissos* → Proto-Indo-European **widtós* “seen” → Proto-Indo-European **weyd-* “to know; see”
+- English **Iran** → Classical Persian *ایران* “Iran” → Middle Persian *𐭠𐭩𐭥𐭠𐭭* “of the Aryans” → Middle Persian *𐭠𐭩𐭫* “Iranian, i.e. the autonymic self-denominator of speakers of Iranian languages” → Old Persian *𐎠𐎼𐎡𐎹* “Iranian” → Proto-Iranian **Áryah* “Aryan, Iranian: of or pertaining to the Aryan or Iranian language and people” → Proto-Indo-Iranian **Áryas* “Aryan” · *origin uncertain*
+- English **stream** → Middle English *streem* → Old English *strēam* “stream” → Proto-West Germanic **straum* “stream” → Proto-Germanic **straumaz* “stream” → Proto-Indo-European **srow-mo-s*
+- English **recommend** → Middle English *recommenden* “To entrust someone or something to another's care, improvement, etc” → Old French *recommender*
+- English **switch** → Middle Dutch *swijch* “twig”
+- English **bell** → Middle English *belle* → Old English *belle* “bell” → Proto-West Germanic **bellā* → Proto-Germanic **bellǭ* “bell” → Proto-Indo-European **bʰel-* “to blow, inflate, swell” → Proto-Slavic **bòlto* “swamp” → Proto-Balto-Slavic **bálˀtas* “faint, white” → Proto-Indo-European **bʰelH-* “white”
+- English **resolution** → Middle English *resolucioun* “dissolution” → Anglo-Norman *resolucion* “repayment” → Latin *resolūtiō* “untying, unbinding, loosening” → Latin *resolvō* “loosen, thaw, melt, resolve” → Latin *solvō* “to loosen” → Latin *luō* “to untie, set free, separate” → Proto-Indo-European **luh₁-é-ti*
+- English **it'll** → English **it** “The third-person singular neuter personal pronoun used to refer to an inanimate object, abstract entity, or non-human…” → Middle English *it* → Old English *hit* “it” → Proto-West Germanic **hit* → Proto-Germanic **hit* “this, this one” → Proto-Indo-European **ḱe-* “this, here”
+- English **tank** → Portuguese *tanque* “tank; cistern” → Gujarati *ટાંકી* “cistern, underwater water reservour” → Prakrit *𑀝𑀁𑀓* “ditch, reservoir”
+- English **favourite** → Middle French *favorit* → Old French *favorit*
+- English **expert** → Middle English *expert*
+- English **ve** → Russian *вэ* “The Cyrillic letter В, в”
+- English **joy** → Middle English *joye* “joy; elation; gaiety” → Old French *joie* “joy” → Latin *gaudium* “joy” → Latin *gaudeō* “to feel joy” → Proto-Italic **gāwiðos*
+- English **headed** → English **head** “The part of the body of an animal or human which contains the brain, mouth, and main sense organs” → Middle English *efd* → Old English *hēafod* “head; top; leader; origin” → Proto-West Germanic **haubud* → Proto-Germanic **haubudą* “head” → Proto-Indo-European **káput* “head” → Proto-Indo-European **kap-* “*cup, bowl > head” → Proto-Indo-European **kap-* “to take, grasp, hold” → Proto-Indo-European **qfa-sub:-* (+ -ed)
+- English **sight** → Middle English *sighte* “sight” → Old English *sihþ* “something seen; vision” → Proto-West Germanic **sihti* “seeing, sight” → Proto-West Germanic **sehwan* “to see” → Proto-Germanic **sehwaną* “to see” → Proto-Indo-European **sekʷ-* “to see, notice”
+- English **protein** → English **proto-** “An early, primitive stage of development” → Ancient Greek *πρωτο-* “first” (+ -ein)
+- English **decade** → Middle English *decade* → Old French *decade* → Late Latin *decās* “ten” → Ancient Greek *δεκάς* “10” → Ancient Greek *δέκα* “ten” → Proto-Hellenic **dékə* “ten” → Proto-Indo-European **déḱm̥* “ten” · *origin uncertain*
+- English **conduct** → Late Latin *conductus* “defense, escort” → Latin *condūcō* “lead, bring or draw together” → Latin *dūcō* “to lead, conduct, draw” → Proto-Italic **doukō* “to lead” → Proto-Indo-European **déwkti* “to pull, to draw” → Proto-Indo-European **dewk-* “to tug, draw”
+- English **tie** → Middle English *teye* “cord, chain” → Old English *tēag* “cord” → Proto-West Germanic **taugu* → Proto-Germanic **taugō* “cord, rope” → Proto-Indo-European **dewk-* “to tug, draw”
+- English **graduate** → Middle English *graduaten* “to graduate” → Middle English *graduat* “a graduate of a university; graduate, having graduated” → Medieval Latin *graduātus* “graduated, graduate”
+- English **engineer** → English **engine** “A large construction used in warfare, such as a battering ram, catapult etc” → Middle English *engyn* “engine, device” → Anglo-Norman *engine* → Old French *engin* “skill, cleverness, war machine” → Latin *ingenium* “innate or natural quality, nature, genius, a genius, an invention, a…” → Latin *gignō* “to beget, produce” → Proto-Indo-European **ǵíǵn̥h₁eti* “to engender” → Proto-Indo-European **ǵenh₁-* “to produce; to beget” (+ -er)
+- English **historic** → Latin *historicus* “historical” → Latin *historia* “story, history” → Ancient Greek *ἱστορίᾱ* “learning through research” → Ancient Greek *ἱστορέω* “to inquire, ask” → Ancient Greek *ἵστωρ* “judge” → Proto-Hellenic **wístōr* → Proto-Indo-European **wéydtōr* “one who has seen, one who knows” → Proto-Indo-European **weyd-* “to know; see”
+- English **wanting** → English **want** “To wish for or desire; to feel a need or desire for; to crave, hanker, or demand” → Middle English *wanten* “to lack, to need” → Old Norse *vanta* “to lack” → Proto-Germanic **wanatōną* “to be wanting, lack” → Proto-Indo-European **h₁weh₂-* “empty” (+ -ing)
+- English **pocket** → Middle English *pocket* “bag, sack” → Anglo-Norman *fro* → Old Northern French *poquet*
+- English **killer** → Middle English *killer*
+- English **audio** → English **audio-** “Sound” → Latin *audiō* “to hear” → Proto-Italic **awizdiō* “to hear” → Proto-Indo-European **h₂éwis* “clearly, manifestly” → Proto-Indo-European **h₂ew-* “to enjoy, consume”
+- English **gear** → Middle English *gere* → Old Norse *gervi* “gear” → Proto-Germanic **garwijaną* “to prepare” → Proto-Germanic **garwaz* “ready, prepared” → Proto-Germanic **arwaz* “ready, fast” → Proto-Indo-European **h₂er-* “to join, fit together” → Proto-Italic **ōrāō* “to orate, announce”
+- English **contrast** → French *contraster* “to contrast” → Latin *contrāstō* “to resist", "to withstand” → Latin *stō* “to stand” → Proto-Italic **staēō* “to stand” → Proto-Indo-European **sth₂éh₁yeti* “to stand” → Proto-Indo-European **steh₂-* “to stand, stay”
+- English **photography** → French *photographie* “photography” → Ancient Greek *γράφω* “to write” → Proto-Hellenic **grə́pʰō* “to scratch, cut or carve into” → Proto-Indo-European **gerbʰ-* “to carve, scratch”
+- English **administrative** → English **administrate** “to administer” → Latin *administrātus* → English **administration** “The act of administering” → Middle English *administracioun* → Old French *administration* → Latin *administrātiō* “administration, management, government” → Latin *administrō* “aid, assist” → Latin *ministrō* “to attend, wait upon, serve” → Latin *minister* “an attendant, servant, assistant, a priest's assistant or other under official” → Proto-Italic **minosteros* “lesser, smaller” → Proto-Italic **minōs* “less” → Proto-Italic **minuō* “to lessen, make smaller” → Proto-Indo-European **minéwti* “to lessen” → Proto-Indo-European **mey-* “to change, exchange, share” → Proto-Celtic **mānis* → Proto-Indo-European **meh₂-* “damp, wet, moist” (+ -ive)
+- English **we'd** → English **we** “Two or more people including or consisting of the speaker/writer” → Middle English *we* “First-person plural pronoun: we” → Old English *wē* “we” → Proto-West Germanic **wiʀ* “we” → Proto-Germanic **wīz* “we” → Proto-Indo-European **wéy* “we”
+- English **jimmy** · *origin uncertain*
+- English **boring** → Middle English *boryng* “making a hole” → Middle English *boren* → Old English *borian* “to pierce” → Proto-West Germanic **borōn* “to drill, pierce” → Proto-Germanic **burōną* “to drill, pierce” → Proto-Indo-European **bʰerH-* “brown”
+- English **Islām** → Arabic *إِسْلَام* “religious submission to God, piety” → Arabic *أَسْلَمَ*
+- English **lab** → English **laboratory** “A room, building or institution equipped for scientific research, experimentation or analysis” → Medieval Latin *labōrātōrium* “laboratory” → Medieval Latin *labōrātōrius* → Late Latin *labōrātor* “plowman, tiller of the soil” → Latin *labōrō* “toil, labor; strive” → Latin *lābor* “work” → Old Latin *labōs*
+- English **https** → English **HTTPS** → English **Hypertext Transfer Protocol Secure**
+- English **illness** → English **ill** “Evil; wicked” → Middle English *ille* “evil; wicked” → Old Norse *íllr* “evil, bad” → Proto-Germanic **ilhilaz* “evil, bad” → Proto-Indo-European **h₁elḱ-* (+ -ness)
+- English **string** → Middle English *string* → Old English *strenġ* “string” → Proto-West Germanic **strangi* “string” → Proto-Germanic **strangiz* “string” → Proto-Indo-European **strengʰ-* “taut, stiff, tight”
+- English **hire** → Middle English *hiren* “To hire” → Old English *hȳrian* “to hire” → Proto-West Germanic **hūʀijan* “to hire; to pay” → Proto-Germanic **hūzijaną* → Proto-Indo-European **kewHs-*
+- English **bench** → Middle English *bench* → Old English *benċ* “bench” → Proto-West Germanic **banki* “bench” → Proto-Germanic **bankiz* “bench” → Proto-Indo-European **bʰeg-* “to bend”
+- English **compete** → Middle French *competer* → Latin *competō* “to coincide, to be equal to, to be capable of” → Latin *petō* “fall, rush out” → Proto-Indo-European **péth₂eti* “to fly” → Proto-Indo-European **peth₂-* “to spread, stretch out”
+- English **grass** → Middle English *gras* “A grass” → Old English *græs* “grass” → Proto-West Germanic **gras* “grass” → Proto-Germanic **grasą* “grass” → Proto-Indo-European **gʰreh₁-* “to grow”
+- English **whilst** → English **whiles** “sometimes; at times” → English **while** “An uncertain duration of time, a period of time” → Middle English *whyle* “while” → Old English *hwīl* “while, period of time” → Proto-West Germanic **hwīlu* “period of rest, pause” → Proto-Germanic **hwīlō* “time, period of time, while” → Proto-Indo-European **kʷyeh₁-* “to rest” (+ -t)
+- English **spell** → Middle English *spelen* “to save, hoard” → Old English *spelian* “to represent, take or stand in the place of another, act as a representative of…” → Old English *spala* “substitute” · *origin uncertain*
+- English **nov** → English **novice** “A beginner; one who is not very familiar or experienced in a particular subject” → Middle English *novice* → Anglo-Norman *novice* → Middle French *novice* → Latin *novīcius* “novice” → Latin *novus* “new” → Proto-Italic **nowos* “new” → Proto-Indo-European **néwos* “new” → Proto-Indo-European **nū* “now”
+- English **objective** → Middle English *obgectyf* → Middle French *objectif*
+- English **Austin** → Middle English *Austin* “Augustine” → Anglo-Norman *Aostin* → Old French *Aostin* → Old French *Agustin* → Latin *Augustīnus* “of or pertaining to Augustus” → Latin *Augustus* “Augustus; a Roman agnomen, or "nickname"”
+- English **sept** → Latin *saeptum* “fence, enclosure”
+- English **theater** → Middle English *theater* “A theatre open to the sky; an amphitheatre” → Old French *theatre* → Latin *theātrum* “theatre; stage” → Ancient Greek *θέᾱτρον* “a place for viewing” → Ancient Greek *θεάομαι* “to view” → Proto-Indo-European **dʰeyh₂-* “to perceive, see”
+- English **deny** → Middle English *denyen* “To deny” → Old French *denoier* “to deny, to repudiate” → Latin *denegare* “to deny, to refuse”
+- English **proven** → Latin *probō* “to prove” → Proto-Italic **proβāō* “to approve” → Proto-Italic **proβos* “favourable” → Proto-Indo-European **probʰHwós* “being in front”
+- English **satellite** → Middle French *satellite* “a guard or watchman” → Latin *satelles* “attendant” → Etruscan *𐌆𐌀𐌕𐌋𐌀𐌈*
+- English **gen** → English **general** “Including or involving every part or member of a given or implied entity, whole, etc.; common to all, universal” → Middle English *general* “universal, complete” → Anglo-Norman *general* “general” → Latin *generālis* “general, generic” → Latin *genus* “type, kind” → Proto-Italic **genos* → Proto-Indo-European **ǵénh₁os* “race, lineage” → Proto-Indo-European **ǵenh₁-* “to produce; to beget”
+- English **jacket** → Middle French *jacquet* → Old French *jaque* “coat of mail” → Arabic *شَكَّ* “breastplate”
+- English **Vietnam** → Vietnamese *Việt Nam* “Vietnam”
+- English **jazz** · *origin uncertain*
+- English **Jonathan** → Hebrew *יְהוֹנָתָן* “a male given name, Jonathan” → Hebrew *נָתַן* “gave”
+- English **affair** → Middle English *afere* → Old French *afaire* “character; disposition” → Old French *a* “to” → Latin *ad* “to, on” → Proto-Italic **ad* “toward, to, on, up to, for” → Proto-Indo-European **h₂éd* “near, at”
+- English **collective** → Middle French *collectif* → Latin *collēctīvus* “collected or gathered together” → Latin *collēctus* “collected” → Latin *colligō* “to gather together” → Latin *legō* “bring together, gather, collect” → Proto-Italic **legō* “to care” → Proto-Indo-European **léǵeti*
+- English **beef** → Middle English *bef* “beef” → Anglo-Norman *beof* → Old French *buef* “cow” → Latin *bōs* “ox” → Latin *itc-sbl:-* → Proto-Italic **gʷōs* “cow” → Proto-Indo-European **gʷṓws* “cow”
+- English **lighting** → English **light** “Electromagnetic radiation in the wavelength range visible to the human eye: visible light” → Middle English *light* “The radiation which allows for vision by brightening objects and colours” → Old English *lēoht* “luminous, bright, light, clear, resplendent, renowned, beautiful” → Proto-West Germanic **leuht* “light, bright” → Proto-Germanic **leuhtą* “light” → Proto-Indo-European **lewktom* (+ -ing)
+- English **alarm** → Middle English *alarme* → Middle French *alarme* → Latin *arma* “arms, weapons” → Proto-Indo-European **h₂(e)rmos* “fitting”
+- English **breathing** → English **breathe** “To draw air into, and expel air from, the lungs in order to extract oxygen and excrete waste gases” → Middle English *brethen* “To breathe; to engage in respiration” → Middle English *breeth* → Old English *brǣþ* “odor, scent, stink, exhalation, vapor” → Proto-West Germanic **brāþi* “vapour, waft, exhalation, breath” → Proto-West Germanic **brāan* “to smoke, fume” → Proto-Indo-European **bʰreh₁-* “to burn, heat” (+ -ing)
+- English **chaos** → Ancient Greek *χάος* “chasm, void, empty space” → Ancient Greek *χαῦνος* “porous, spongy” → Proto-Indo-European **ǵʰeh₂-* “to gape, yawn”
+- English **psychological** → English **psychology** “The study of the human mind” → French *psychologie* “psychology” → New Latin *psychologia* → Ancient Greek *ψῡχή* “soul” → Ancient Greek *ψῡ́χω* “to blow” (+ -ical) · *origin uncertain*
+- English **offense** → Middle English *offence* → Old French *offense* → Latin *offēnsa* “a striking against; displeasure; injury”
+- English **virtually** → Middle English *vertually* “Inherently; using an inherent attribute useful as an effect” → Middle English *vertual* “Having an inherent attribute useful as an effect” → Medieval Latin *virtuālis* “virtual” → Latin *virtūs* “manliness, bravery, worth, moral excellence” → Latin *vir* “man”, “male human” → Proto-Italic **wiros* “man” → Proto-Indo-European **wiHrós* “man, freeman” → Proto-Indo-European **weyh₁-* “to chase, pursue”
+- English **oxygen** → French *oxygène* “oxygen” → Ancient Greek *γένος* “race, kind” → Proto-Hellenic **génos* “family” → Proto-Indo-European **ǵénh₁os* “race, lineage” → Proto-Indo-European **ǵenh₁-* “to produce; to beget”
+- English **Stewart** → Middle Scots *stewart* “steward” → Early Scots *stewart*
+- English **bullet** → Middle English *bullet* “an official tag or badge of registration or identification”
+- English **Susan** → English **Susa** “An ancient city, which became the capital of Elam, the Persian Empire, the Seleucid Empire and the Parthian Empire, now…” → Latin *Sūsa* “Susa” → Ancient Greek *Σοῦσα* “Susa” → Old Persian *𐏂𐎢𐏁𐎠* → Elamite *𒀸𒋗𒊺𒂗* (+ -an)
+- English **cock** → Middle English *cok* “rooster, cock” → Old English *cōc* → Proto-West Germanic **kokk* “cock, rooster” → Proto-Germanic **kukkaz* “cock”
+- English **baker** → Middle English *bakere* “baker” → Old English *bæcere* “baker” → Proto-West Germanic **bakārī* → Proto-Germanic **bakārijaz* “baker” → Proto-Germanic **baką* “baking” → Proto-Indo-European **bʰeg-* “to bend”
+- English **syndrome** → New Latin *syndrome* → Ancient Greek *συνδρομή* “concurrence of symptoms, concourse” → Ancient Greek *συντρέχω*
+- English **cruise** → Dutch *kruisen* “cross, sail around” → Middle Dutch *crucen*
+- English **wtf** → English **WTF** “Where the fuck, why the fuck, when the fuck, or who the fuck” → English **World Taekwondo Federation**
+- English **gop** → Russian *гоп* “go!, hop! encouraging someone to jump, hop, or leap, or exclaimed while jumping…”
+- English **ken**
+- English **repeatedly** → English **repeated** “Having been said or done again” → English **repeat** “To do or say again” → Middle English *repeten* “to repeat” → Old French *repeter* “to repeat” → Latin *repetō* “to attack again; to go back to” → Latin *petō* “fall, rush out” → Proto-Indo-European **péth₂eti* “to fly” → Proto-Indo-European **peth₂-* “to spread, stretch out” (+ -ly)
+- English **bug** → Middle English *bugge* “scarecrow, hobgoblin” → Proto-Germanic **bugja-* “swollen up, thick” → Proto-Indo-European **bʰew-* “to grow, swell”
+- English **villa** → Italian *villa* “country house” → Latin *vīlla* “country house” → Proto-Italic **weikslā* → Proto-Indo-European **weyḱ-* “village, household”
+- English **th'other** → English **thother** → Middle English *thother* “the other”
+- English **corn** → Middle English *corn* “Any plant that bears grain, especially wheat” → Old English *corn* “crane” → Proto-West Germanic **korn* “corn, grain, cereal” → Proto-Germanic **kurną* “seed, grain, corn” → Proto-Indo-European **ǵr̥h₂nóm* “grain” → Proto-Indo-European **ǵr̥h₂-nós*
+- English **poster** → English **post** “A long dowel or plank protruding from the ground; a fencepost; a lightpost” → Middle English *post* (+ -er)
+- English **liver** → Middle English *lyvere* “liver” → Old English *lifer* “liver” → Proto-West Germanic **libru* “liver” → Proto-Germanic **librō* “liver” → Proto-Indo-European **leyp-* “to stick, glue”
+- English **garbage** → Middle English *garbage* “the offal of a fowl, giblets, kitchen waste”, originally “refuse, what is…” → Old French *garber* “to refine, make neat or clean”
+- English **devoted** → English **devote** “to give one's time, focus one's efforts, commit oneself, etc. entirely for, on, or to a certain matter; to consecrate” → Latin *dēvōtus* “vowed, promised, dedicated” → Latin *dēvoveō* “dedicate by a vow, sacrifice oneself, promise solemnly” → Latin *voveō* “vow, promise” → Proto-Italic **woɣʷeō* “to vow, promise; dedicate or devote to a deity” → Proto-Indo-European **h₁wogʷʰéyeti* (+ -ed)
+- English **dam** → Middle English *dam* “dam” → Old English **damm* “dam” → Proto-West Germanic **damm* “dam” → Proto-Germanic **dammaz* “dam” · *origin uncertain*
+- English **testimony** → Middle English *testimonie*
+- English **tyler** → English **tiler** “A person who sets tiles” → English **tile** “A regularly-shaped slab of clay or other material, affixed to cover or decorate a surface, as in a roof-tile, glazed…” → Middle English *tile,tyl,tigel,tiȝel,teȝele* → Old English *tiġele,tieġle,tiġle* “tile, brick” → Proto-West Germanic **tigulā* “tile, brick” → Proto-Germanic **tigulǭ* “tile, brick” → Latin *tēgula* “a tile” → Proto-Indo-European **(s)teg-* “cover”
+- English **indigenous** → Late Latin *indigenus* “native, born in a country” → Proto-Italic **endogenos* → Proto-Indo-European **h₁n̥dó* “in, down”
+- English **legislature**
+- English **vertical** → Middle French *vertical* → Late Latin *verticālis* “highest in the hierarchy” → Latin *vertex* “whirl, eddy; top, crown, peak, summit”
+- English **podcast** → English **iPod** “A portable music player made by Apple” → English **pod** “A self-contained unit, container, or enclosure that holds, protects, or transports something” (+ broadcast) · *origin uncertain*
+- English **Grants** → English **Grant** “An English surname transferred from the nickname and a Scottish clan name, from a nickname meaning "large"” → Scottish Gaelic *Grannd* “a surname, equivalent to English Grant” → Anglo-Norman *graunt* “big, large” → Old French *grant* “big, large” → Latin *grandis* “grown up, great” → Proto-Italic **grandis* → Proto-Indo-European **gʰer-* “to rattle, make a noise, grumble” (+ -s)
+- English **addiction** → English **addict** “A person who is addicted, especially to a harmful drug” → Latin *addictus* “A debt slave; a person who has been bound as a slave to his creditor” → Latin *addīcō* “assign” → Latin *dīcō* “to say, to speak” → Proto-Italic **deikō* “to show, indicate” → Proto-Indo-European **déyḱeti* “to show, point out” → Proto-Indo-European **deyḱ-* “to show” (+ -ion)
+- English **missile** → Latin *missile* “thrown weapon, projectile”
+- English **precise** → Middle French *précis* → Latin *praecīsus* “cut off” → Latin *praecīdō* “to cut off in front or through; shorten; sever, separate” → Latin *caedō* “cut” → Proto-Italic **kaidō* “to cut, hew, fell” → Proto-Indo-European **kh₂éyd-e-ti*
+- English **consultant** → French *consultant* “consulting” → Latin *cōnsultō* “to deliberate, consult” → Latin *cōnsulō* “deliberate, consult” → Proto-Indo-European **selh₁-* “to grab”
+- English **controller** → Middle English *countreroller* → Anglo-Norman *contreroulour* “register-keeper” → Old French *contreroler*
+- English **ham** → Middle English *hamme* “The back or inside of the knee; the inner knee” → Old English *hām* “home” → Proto-West Germanic **haim* “home” → Proto-Germanic **haimaz* “home, village” → Proto-Indo-European **ḱóymos* “village, home” → Proto-Indo-European **ḱey-* “to lie with, store, be familiar”
+- English **Beijing** → Hanyu Pinyin *Běijīng* “Hanyu Pinyin reading of 北京” → Chinese *北京* “Beijing”
+- English **noon** → Middle English *noen* → Old English *nōn* “the ninth hour” → Latin *nōna* “ninth; ninth hour”
+- English **nowadays** → English **adays** “In the daytime” → Middle English *a-* “on” → Old English *ā-* “on, at” → Old English *ar-* → Proto-West Germanic **uʀ-* “up, out, over” → Proto-Germanic **uz-* “out” → Proto-Indo-European **ud-s-* “up, out” (+ now)
+- English **Ashley** → English **ash** “The solid remains of a fire” → Middle English *aisshe* → Old English *acse* → Proto-West Germanic **askā* “ash, ashes” → Proto-Germanic **askǭ* “ash” → Proto-Indo-European **h₂eHs-* “to be dry; to burn; hearth; ashes” (+ -leigh)
+- English **import** → Italian *importàre* “to import” → French *importer* “to import” → Latin *importō* “bring in from abroad, import” → Latin *portō* “carry” → Proto-Italic **portāō* “to carry” → Proto-Italic **portā* “gate” → Proto-Indo-European **pr̥téh₂*
+- English **pose** → Middle English *posen* → Old French *poser* “to put, place, stell, settle, lodge” → Vulgar Latin *pausō* “to blin, cease, pause” → Latin *pausa* “pause” → Ancient Greek *παῦσις* “discontinuance” → Ancient Greek *παύω* “stop, end” · *origin uncertain*
+- English **servant** → Middle English *servaunt* “A labourer or employee; one who works for another” → Old French *servant* “that serves; that fulfils a role”
+- English **surrender** → Middle English *surrendren* → Old French *surrendre* “to give up; to hand over” → Old French *rendre* “render, give back” → Late Latin *rendō* → Latin *reddō* “make, give back” → Latin *dō* “give” → Proto-Italic **didō* “to give” → Proto-Indo-European **dédeh₃ti* “to give” → Proto-Indo-European **deh₃-* “to lay out, to spread out”
+- English **governance** → Middle English *governaunce* “Authority, rule, or leadership; the holding of power” → Old French *gouvernance*
+- English **comparable** → Middle English *comparable* “Of identical or similar value; comparing favourably” → Middle French *comparable* → Latin *comparābilis* “comparable, similar” → Latin *comparō* “to buy” → Latin *compār* “like or equal to another” → Latin *pār* “equal” · *origin uncertain*
+- English **rebel** → Middle English *rebellen* “To rebel; to start a revolt or uprising against authorities” → Old French *rebeller* “to rebel” → Latin *rebellō* “to wage war again, fight back” → Latin *bellō* “to wage war” → Latin *bellum* “war” → Medieval Latin *duellum* “fight between two men, duel” → Old Latin **duenelos* → Old Latin *duenos* “good” → Proto-Italic **dwenos* “good” → Proto-Indo-European **dewh₂-* “to tie to, secure”
+- English **enhanced** → English **enhance** “To lift, raise up” → Middle English *enhauncen* “To lift, heighten, or raise up” → Anglo-Norman *enhaucier* “enhance, raise” → Vulgar Latin **altiāre* “raise” → Latin *altus* “high” → Proto-Italic **altos* (+ -ed)
+- English **monkey** · *origin uncertain*
+- English **quantum** → Late Latin *quantum* “however much” → Latin *quantus* “how much” → Proto-Italic **kʷāntos* “how much, many” → Proto-Indo-European **kʷos* “See *kʷís” → Proto-Indo-European **kʷ-* “where”
+- English **lucy** → Latin *lūcius* “pike”
+- English **stan** → English **stalker** “A person who engages in stalking, i.e., quietly approaching animals to be hunted; a tracker or guide in hunting game” → English **stalk** “The stem or main axis of a plant” → Middle English *stalke* “stalk” → Old English *stealc* “steep” → Proto-West Germanic **staluk* → Proto-Germanic **stalukaz* “small rod or staff” → Proto-Germanic **staluz* “post, stake, stud” → Proto-Indo-European **stel-* “to place, put, post, stand” (+ fan)
+- English **ballot** → Italian *balota*
+- English **accomplish** → Middle English *accomplisshen* → Old French *acompliss-* → Vulgar Latin **(ac)complīre* → Latin *compleō* “fill up/out, complete” → Latin *pleō* “Combining form used to form prefixed verbs with the approximate meaning "to…” → Proto-Italic **plēō* “to fill” → Proto-Indo-European **pleh₁-* “to fill”
+- English **passport** → French *passeport* “passport” → French *port* “port” → Old French *port* “port” → Latin *portus* “port, harbour” → Proto-Italic **portus* “harbour” → Proto-Indo-European **pértus* “crossing” → Proto-Indo-European **per-* “to go through, carry forth, try”
+- English **lamp** → Middle English *laumpe* “A lamp or light” → Old French *lampe* “lamp, light” → Late Latin *lampada* → Ancient Greek *λαμπάς* “torch, lamp, beacon, light, meteor” → Ancient Greek *λάμπω* “shine” → Proto-Indo-European **leh₂p-* “to shine”
+- English **Taiwan** → Wade–Giles *Tʻai²-wan¹* → Literary Chinese *臺灣*
+- English **comply** → Italian *complire* → Catalan *complir* “to complete, fulfil; to carry out” → Vulgar Latin **complīre*

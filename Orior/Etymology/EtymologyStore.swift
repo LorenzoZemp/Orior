@@ -108,6 +108,13 @@ nonisolated final class EtymologyStore: Sendable {
         }
     }
 
+    /// Whether the term has any recorded ancestor.
+    func hasAncestors(_ termID: Int64) throws -> Bool {
+        try database.read { db in
+            try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM links WHERE child_id = ?)", arguments: [termID]) ?? false
+        }
+    }
+
     /// English headwords with exactly this folded spelling, in homonym order.
     /// "bank" returns the river bank, the money bank, …; capitalised spellings
     /// ("Bank") are included and ordered by `WordLookup`.

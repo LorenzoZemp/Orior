@@ -94,6 +94,9 @@ FIXTURE_WORDS = [
     "salary", "salt", "sauce", "salad", "halogen", "muscle", "mouse", "robot", "window",
     "nice", "disaster", "star", "quarantine", "clue", "companion", "unhappy", "happy",
     "bank", "judgement", "mother", "London", "goose", "child",
+    # Lookup cases: past tenses that collide with acronyms, a dialect homonym,
+    # British spellings, words built on "set" and "new".
+    "do", "DID", "tell", "TOLD", "ask", "asked", "colour", "color", "set", "setting", "new", "news",
 ]
 
 
@@ -125,10 +128,12 @@ def fixture_nodes(graph: Graph, words: list[str]) -> list[int]:
     return sorted(keep)
 
 
-def irregular_inflections(headword_folds: set[str], stage_path=STAGE_DB) -> dict[str, str]:
+def irregular_inflections(headword_folds: set[str], lowercase_headwords: set[str],
+                          stage_path=STAGE_DB) -> dict[str, str]:
     """Wiktionary form-of entries ("geese": plural of goose) that the suffix rules in
-    inflection.py can't undo, limited to forms that aren't headwords themselves and
-    lemmas that are."""
+    inflection.py can't undo, limited to lemmas that are headwords and forms that
+    aren't a lowercase headword themselves. ("did" stays in: only the acronym DID
+    is a headword.)"""
     stage = sqlite3.connect(stage_path)
     pairs: dict[str, str] = {}
     for word, target in stage.execute(
@@ -136,7 +141,7 @@ def irregular_inflections(headword_folds: set[str], stage_path=STAGE_DB) -> dict
         (F_FORM_OF,),
     ):
         form, lemma = fold(word), fold(target)
-        if " " in form or form in headword_folds or lemma not in headword_folds or form == lemma:
+        if " " in form or form in lowercase_headwords or lemma not in headword_folds or form == lemma:
             continue
         if lemma in inflection.candidates(form):
             continue
@@ -204,8 +209,11 @@ def write(graph: Graph, path=APP_DB, min_zipf: float = 0, rare_definitions: bool
             links.append((new_id[old], new_id[part], rel, 1 if i == p.base else 0, i))
     db.executemany("INSERT INTO links VALUES (?,?,?,?,?)", links)
 
-    headword_folds = {r[3] for r in rows if r[4] == "en" and r[11] & N_HEADWORD}
-    db.executemany("INSERT INTO inflections VALUES (?,?)", sorted(irregular_inflections(headword_folds).items()))
+    headwords = [r for r in rows if r[4] == "en" and r[11] & N_HEADWORD]
+    headword_folds = {r[3] for r in headwords}
+    lowercase_headwords = {r[3] for r in headwords if r[2] == r[2].lower()}
+    db.executemany("INSERT INTO inflections VALUES (?,?)",
+                   sorted(irregular_inflections(headword_folds, lowercase_headwords).items()))
 
     db.executemany("INSERT INTO languages VALUES (?,?,?)", (
         (c, langs.get(c, {}).get("name", c), int(bool(langs.get(c, {}).get("reconstructed"))))

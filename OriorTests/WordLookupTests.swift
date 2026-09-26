@@ -14,6 +14,11 @@ struct WordLookupTests {
         ("stars,", "star"),           // punctuation from the page
         ("Bank", "bank"),             // a sentence-initial capital isn't a name
         ("London", "London"),         // …unless only the name exists
+        ("did", "do"),                // not the acronym DID
+        ("Told", "tell"),             // sentence-initial, not TOLD
+        ("asked", "ask"),             // not the dialect "asked", which has no lineage
+        ("colour", "colour"),         // British spelling, a headword in its own right
+        ("settings", "set"),          // endings removed twice
     ])
     func findsTheHeadword(written: String, expected: String) {
         #expect(lookup.headwords(for: written).first?.form == expected)
@@ -28,5 +33,15 @@ struct WordLookupTests {
     @Test(arguments: ["zzzzqx", "", "  ", "—"])
     func unknownWordsFindNothing(written: String) {
         #expect(lookup.headwords(for: written).isEmpty)
+    }
+}
+
+extension WordLookupTests {
+    /// Regional spellings lean on the main entry's lineage.
+    @Test func britishSpellingsFollowTheMainEntry() throws {
+        let colour = try #require(lookup.headwords(for: "colour").first)
+        let spine = try Fixture.store.spine(of: colour.id).map(\.form)
+        #expect(spine.starts(with: ["colour", "color"]))
+        #expect(spine.count > 3)
     }
 }

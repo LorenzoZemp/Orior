@@ -12,6 +12,7 @@ Run: uv run python -m orior_etym.stage [--limit N]
 import argparse
 import itertools
 import multiprocessing as mp
+import re
 import sqlite3
 import subprocess
 import sys
@@ -78,6 +79,15 @@ def _first_gloss(senses: list[dict]) -> str | None:
     return None
 
 
+_SPELLING_OF = re.compile(r"\bspelling of ([^\s.,;:(“]+)\s*(?:\(|[.,;:]|$)")
+
+
+def _spelling_target(gloss: str) -> str | None:
+    """"UK standard spelling of program." -> "program" (single words only)."""
+    m = _SPELLING_OF.search(gloss)
+    return m.group(1) if m else None
+
+
 def _english_flags(d: dict, senses: list[dict]) -> tuple[int, str | None]:
     flags = 0
     word = d.get("word", "")
@@ -93,6 +103,13 @@ def _english_flags(d: dict, senses: list[dict]) -> tuple[int, str | None]:
     if real and all("alt-of" in (s.get("tags") or ()) or s.get("alt_of") for s in real):
         flags |= F_ALT_OF
         target = ((real[0].get("alt_of") or [{}])[0]).get("word") or target
+    elif real and not flags & F_FORM_OF:
+        # "Commonwealth and Ireland standard spelling of color.": British and other
+        # regional spellings often aren't tagged alt-of, only described in the gloss.
+        spelled = {_spelling_target(g) for s in real for g in (s.get("glosses") or ())[:1]}
+        if len(spelled) == 1 and None not in spelled:
+            flags |= F_ALT_OF
+            target = spelled.pop()
     for s in senses:
         if OFFENSIVE_TAGS & set(s.get("tags") or ()):
             flags |= F_OFFENSIVE

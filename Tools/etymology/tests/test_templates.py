@@ -189,3 +189,8 @@ def test_an_incomplete_affix_template_does_not_end_the_chain():
                  ("inh", {"1": "en", "2": "enm", "3": "plaisir"}),
                  ("der", {"1": "en", "2": "fro", "3": "plesir"})]
     assert forms(parse_legacy("en", templates, KNOWN)) == [("inh", "enm", "plaisir"), ("der", "fro", "plesir")]
+
+
+def test_link_anchors_are_dropped_from_terms():
+    step = parse_ety({"1": "en", "2": ":af", "3": "new#Noun", "4": "-s"}, KNOWN)[0]
+    assert [p.term for p in step.sources] == ["new", "-s"]
