@@ -21,6 +21,10 @@ GOLDEN = {
     "clue": ["clue", "clēowen", "*kliuwīną"],
     "robot": ["robot", "robota", "*orbòta"],
     "companion": ["companion", "compaignon", "compāniō", "pānis"],
+    # Derived words follow their base, not a dead-end Middle English page.
+    "unhappy": ["unhappy", "happy", "hap", "happ", "*hampą"],
+    "happy": ["happy", "hap", "happ", "*hampą"],
+    "teacher": ["teacher", "teach", "tǣċan"],
 }
 
 
@@ -63,3 +67,17 @@ def test_origin_line_names_oldest_attested_ancestor(db):
     row = db.execute("""SELECT o.form, o.lang FROM terms t JOIN terms o ON o.id = t.origin_term_id
                         WHERE t.lang='en' AND t.form='muscle' AND t.homonym=1""").fetchone()
     assert row == ("mūsculus", "la")
+
+
+@pytest.mark.parametrize("word, forms, never", [
+    # "Old English rōse, but with its vowel influenced by Old French rose": an influence, not a parent.
+    ("rose", ["rose", "rōse", "rosā", "ῥόδον"], "Old French"),
+    # Latin cōnsīderō's only affix part is "con-"; the spine must not follow a lone prefix.
+    ("consider", ["consider", "consideren", "cōnsīderō"], "Proto-Italic"),
+])
+def test_side_remarks_are_not_ancestors(db, word, forms, never):
+    rows = db.execute(SPINE_SQL, (first_headword(db, word),)).fetchall()
+    spine = [r[1] for r in rows]
+    it = iter(spine)
+    assert all(f in it for f in forms), spine
+    assert never not in [r[3] for r in rows], spine

@@ -43,7 +43,7 @@ from .stage import (
     F_PERSON_NAME,
     F_PROPER,
 )
-from .templates import Step, Term, parse_entry
+from .templates import Step, Term, affix_analysis, parse_entry
 from .text import fold, one_line, page_form, strip_breves
 
 ENGLISH, OWN, ENGLISH_DEEP, IMPLIED = 4, 3, 2, 1
@@ -329,28 +329,62 @@ class Builder:
                 pri = IMPLIED
 
     def sibling_check(self, prose: str | None):
-        """Build a test for parse_legacy: do two consecutive templates sit either side
-        of a "+", "and", "or", "compare" or "cognate" in the prose?"""
+        """Build a test for parse_legacy: are two consecutive templates parts,
+        alternatives or variant spellings rather than a chain?
+
+        In the prose, a chain step is introduced by a lineage word ("from Anglo-Norman
+        salarie", "borrowed from", "<"). Two steps joined by "+", "and", "or",
+        "compare", "influenced by" (Old English rōse, "influenced by" Old French
+        rose) or, within one language, just a comma ("happy, happyn") are siblings.
+        """
         if not prose:
             return None
 
-        def mention(step: Step, start: int = 0) -> tuple[int, int] | None:
+        def mention(step: Step, start: int = 0, same_language: bool = False) -> tuple[int, int] | None:
             t = step.base_term
             name = self.langs.get(t.lang, {}).get("name")
             if not name or t.is_placeholder:
                 return None
             i = prose.find(f"{name} {t.term}", start)
-            return (i, i + len(name) + 1 + len(t.term)) if i != -1 else None
+            if i != -1:
+                return i, i + len(name) + 1 + len(t.term)
+            # A second spelling in the same language usually drops the language
+            # name: "Middle English happy, happyn".
+            if same_language:
+                m = re.compile(rf"(?<!\w){re.escape(t.term)}(?!\w)").search(prose, start)
+                if m:
+                    return m.start(), m.end()
+            return None
 
         def siblings(a: Step, b: Step) -> bool:
             ma = mention(a)
-            mb = mention(b, ma[1]) if ma else None
+            same = a.base_term.lang == b.base_term.lang
+            mb = mention(b, ma[1], same) if ma else None
             if not ma or not mb:
                 return False
             between = prose[ma[1]:mb[0]]
-            return re.search(r"\+|\band\b|\bor\b|\bcompare\b|\bcognate", between, re.IGNORECASE) is not None
+            if re.search(r"\+|\band\b|\bor\b|\bcompare\b|\bcognate|influenc", between, re.IGNORECASE):
+                return True
+            # Within one language, a bare comma lists spellings ("happy, happyn");
+            # across languages it's still a chain ("Middle English waken, Old
+            # English wacan").
+            return same and re.search(r"\bfrom\b|\bvia\b|\bof\b|borrow|deriv|inherit|ultimately|<|\bthrough\b",
+                                      between, re.IGNORECASE) is None
 
         return siblings
+
+    @staticmethod
+    def without_tree(prose: str | None) -> str | None:
+        """wiktextract prefixes the prose with Wiktionary's "Etymology tree", one
+        short ancestor per line ("Proto-West Germanic *smanþī"). Searching it would
+        find forms out of prose order, so start at the first real sentence line."""
+        if not prose or not prose.startswith(("Etymology tree", "PIE word")):
+            return prose
+        lines = prose.split("\n")
+        for i, line in enumerate(lines):
+            if len(line.split()) >= 6:
+                return "\n".join(lines[i:])
+        return None
 
     def own_chain(self, node: Node, prose: str | None = None) -> list[Step]:
         lang, word, _etym = node.group
@@ -368,6 +402,46 @@ class Builder:
                 return [Step("alt", (Term(lang, alt_target),))]
         return []
 
+    DEAD_END_LANGS = frozenset({"en", "en-ear", "enm", "ang"})
+
+    def relink_dead_ends(self, seeds: list[tuple]) -> int:
+        """English words whose spine stops inside English's own line ("unhappy" →
+        Middle English "unhappy", a page with no etymology) follow their entry's
+        affix analysis instead ("equivalent to un- + happy"), which leads on
+        through "happy". Returns how many words were relinked."""
+        relinked = 0
+        for group in seeds:
+            nid = self.by_group[group]
+            spine = self.graph.spine(nid)
+            last = self.graph.nodes[spine[-1]]
+            if last.lang not in self.DEAD_END_LANGS or last.flags & N_UNCERTAIN:
+                continue
+            current = self.graph.parents.get(nid)
+            if current is not None and current.priority > ENGLISH:
+                continue  # a hand override
+            analysis = self.affix_analysis(self.graph.nodes[nid])
+            if analysis is None:
+                continue
+            parts = [self.node_for_term(t) for t in analysis.sources]
+            if parts[analysis.base] in spine:
+                continue
+            self.graph.parents.pop(nid, None)
+            if self.set_parent(nid, analysis, parts, ENGLISH):
+                relinked += 1
+            elif current is not None:
+                self.graph.parents[nid] = current
+        self.run([])
+        return relinked
+
+    def affix_analysis(self, node: Node) -> Step | None:
+        lang = node.group[0]
+        for *_, templates in self.group_rows(node.group):
+            if templates:
+                step = affix_analysis(lang, [tuple(t) for t in orjson.loads(templates)], self.known)
+                if step is not None:
+                    return step
+        return None
+
     def run(self, seeds: list[tuple]) -> Graph:
         for group in seeds:
             self.node_for_group(group)
@@ -380,7 +454,7 @@ class Builder:
             node = self.graph.nodes[nid]
             if node.group:
                 english = node.group[0] == "en"
-                prose = self.prose(node.group) if english else None
+                prose = self.without_tree(self.prose(node.group)) if english else None
                 self.apply_chain(nid, self.own_chain(node, prose), ENGLISH if english else OWN, prose)
             if len(self.processed) % 100_000 == 0:
                 print(f"  {len(self.processed):,} processed, {len(self.graph.nodes):,} nodes, "
@@ -428,6 +502,8 @@ def build(stage_path=STAGE_DB) -> tuple[Graph, set[int]]:
     print(f"english seeds: {len(seeds):,}", file=sys.stderr)
     builder = Builder(stage, langs)
     graph = builder.run([g for g, _ in seeds])
+    relinked = builder.relink_dead_ends([g for g, _ in seeds])
+    print(f"relinked {relinked:,} dead-end words to their affix analysis", file=sys.stderr)
     words, terms = overrides.load()
     for problem in overrides.apply(builder, words, terms):
         print(problem, file=sys.stderr)

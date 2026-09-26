@@ -166,3 +166,26 @@ def test_prose_can_mark_consecutive_templates_as_siblings():
     templates = [("der", {"1": "en", "2": "ang", "3": "lang"}), ("der", {"1": "en", "2": "non", "3": "dalr"})]
     chain = parse_legacy("en", templates, KNOWN | {"non"}, siblings=lambda a, b: True)
     assert forms(chain) == [("der", "ang", "lang")]
+
+
+def test_affix_analysis_is_found_after_a_chain():
+    from orior_etym.templates import affix_analysis
+    templates = [("inh", {"1": "en", "2": "enm", "3": "unhappy"}), ("prefix", {"1": "en", "2": "un", "3": "happy"})]
+    step = affix_analysis("en", templates, KNOWN)
+    assert step.base_term.term == "happy"
+    step = affix_analysis("en", [("ety", {"1": "en", "2": ":inh", "3": "enm:x", "4": ":afeq", "5": "un-", "6": "do"})], KNOWN)
+    assert step.base_term.term == "do"
+    assert affix_analysis("en", [("inh", {"1": "en", "2": "enm", "3": "hap"})], KNOWN) is None
+
+
+def test_a_one_part_affix_template_is_ignored():
+    # {{af|la|con-}}: the base was a dropped mention, so there's nothing to follow.
+    assert parse_legacy("la", [("af", {"1": "la", "2": "con-"})], KNOWN) == []
+    assert parse_ety({"1": "la", "2": ":af", "3": "con-"}, KNOWN) == []
+
+
+def test_an_incomplete_affix_template_does_not_end_the_chain():
+    templates = [("af", {"1": "en", "2": "-ure"}),
+                 ("inh", {"1": "en", "2": "enm", "3": "plaisir"}),
+                 ("der", {"1": "en", "2": "fro", "3": "plesir"})]
+    assert forms(parse_legacy("en", templates, KNOWN)) == [("inh", "enm", "plaisir"), ("der", "fro", "plesir")]

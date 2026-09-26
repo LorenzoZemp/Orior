@@ -252,6 +252,8 @@ def _groups_to_chain(groups: list[tuple[str, list[Term | None]]]) -> list[Step]:
         parts = [t for t in terms if t is not None]
         if relation in AFFIX_RELATIONS or relation == "afeq":
             parts = [t for t in parts if not t.is_placeholder]
+            if len(parts) == 1 and parts[0].is_affix:
+                continue  # a lone affix: the base was a dropped mention
         if relation in ("unknown", "uncertain"):
             return fallback or [Step(relation)]
         if not parts:
@@ -319,7 +321,9 @@ def _legacy_affix(name: str, args: dict[str, str], known: set[str]) -> Step | No
         gloss = args.get(f"t{i}") or args.get(f"gloss{i}") or t.gloss
         sense = args.get(f"id{i}") or t.sense_id
         parts.append(Term(t.lang, t.term, gloss or None, sense, t.chain))
-    if not parts:
+    # A lone prefix or suffix ({{af|la|con-}}: the base was a plain mention,
+    # which wiktextract drops) says nothing about the word's base; ignore it.
+    if not parts or (len(parts) == 1 and parts[0].is_affix):
         return None
     return Step(relation, tuple(parts), choose_base(relation, parts))
 
@@ -362,10 +366,13 @@ def parse_legacy(entry_lang: str, templates: list[tuple[str, dict]], known: set[
             # An affix template describes the entry itself (first step) or the form
             # the chain has just reached, when written in that form's language.
             last_lang = chain[-1].base_term.lang if chain and chain[-1].sources else entry_lang
-            if args.get("1", entry_lang) == last_lang:
-                step = _legacy_affix(name, args, known)
-                if step is not None:
-                    chain.append(step)
+            if args.get("1", entry_lang) != last_lang:
+                # About some other form in the prose: the chain ends here.
+                break
+            step = _legacy_affix(name, args, known)
+            if step is None:
+                continue  # an incomplete analysis ({{af|en|-ure}}): read on
+            chain.append(step)
             # The base's own entry continues the lineage; later templates in the
             # prose usually explain the other parts.
             break
@@ -417,3 +424,32 @@ def parse_entry(entry_lang: str, templates: list[tuple[str, dict]], known: set[s
     if legacy:
         return Parsed(legacy, "legacy")
     return Parsed([], "none")
+
+
+def affix_analysis(entry_lang: str, templates: list[tuple[str, dict]], known: set[str]) -> Step | None:
+    """The entry's own "un- + happy" analysis, wherever it appears in the prose:
+    a legacy affix template or an {{ety}} `:af`/`:afeq` group in the entry's
+    language. Used when the prose chain dead-ends."""
+    for name, args in templates:
+        if args.get("1", entry_lang) != entry_lang:
+            continue
+        if name in AFFIX_TEMPLATES:
+            step = _legacy_affix(name, args, known)
+            if step is not None and len(step.sources) > 1:
+                return step
+        if name in ("ety", "etymon"):
+            groups: list[tuple[str, list[Term | None]]] = []
+            n = 2
+            while str(n) in args:
+                item = args[str(n)].strip()
+                if item.startswith(":"):
+                    groups.append((_split_modifiers(item[1:])[0], []))
+                elif groups:
+                    groups[-1][1].append(_parse_term(item, entry_lang, known))
+                n += 1
+            for keyword, terms in groups:
+                if ETY_KEYWORDS.get(keyword) in ("af", "afeq", "compound"):
+                    parts = [t for t in terms if t is not None and not t.is_placeholder]
+                    if len(parts) > 1:
+                        return Step("af", tuple(parts), choose_base("af", parts))
+    return None
