@@ -158,7 +158,7 @@ Curious, precise, brief — a knowledgeable friend, never a lecturer. Definition
 ## Technical foundations
 
 - **Text recognition:** custom AVFoundation camera + Vision for per-word bounding boxes (`DataScannerViewController` only gives lines).
-- **Word handling:** `NaturalLanguage` (`NLTagger`) to lemmatise before lookup and to separate content words from function words.
+- **Word handling:** `NaturalLanguage` (`NLTagger`) separates content words from function words. Lemmas come from the data instead: iOS's lemmatiser returns nothing for a lone word (and often nothing in Simulator), so `WordLookup` undoes regular endings with shared suffix rules and irregular forms ("geese") with Wiktionary's form-of entries.
 - **Etymology data:** English-only for v1, from Wiktionary via Kaikki.org, preprocessed by Python into a read-only SQLite database bundled in the app.
 - **SQLite access:** GRDB (SwiftData is a poor fit for a large read-only bundled store). **User data:** SwiftData + CloudKit.
 - **Swift 6** language mode with MainActor default isolation; the camera/Vision path opts out explicitly.
@@ -170,10 +170,10 @@ Challenge any of these if a real problem turns up.
 - **Coverage:** every English Wiktionary word with an etymology (~441k lemmas), single words only. Place names and mythological/historical names are kept; personal given names and surnames are dropped.
 - **Homonyms** (bank/bank): show the first etymology; a small control in the word sheet switches to the others, shown only when there are several.
 - **Affixed and compound words** (unhappy, breakfast): the spine follows the base word (unhappy → happy → …); the other parts are small side nodes beside the current word.
-- **Satellites:** English words only, at most 6, ranked by word frequency.
+- **Satellites:** English words only, at most 6, closest relatives first, then by word frequency.
 - **Offensive words** (tagged offensive/vulgar/derogatory) can be looked up but never appear as satellites or suggestions.
 - **Origin line** in rows names the oldest *attested* ancestor, skipping reconstructions: salary → "from Latin, a soldier's allowance".
-- **Search:** as-you-type prefix match on English headwords; case- and accent-insensitive; lemmatised.
+- **Search:** as-you-type prefix match on English headwords; case- and accent-insensitive; exact word first, then most common.
 - **Recent:** every word looked up (typed, lifted or tapped), newest first, de-duplicated, capped at 50.
 - **Explore:** opens full screen from the sheet (the sheet dismisses, Explore is pushed). Tapping a node re-centres the constellation in place, and back walks that history first.
 - **No frozen frame** (camera denied or not yet captured): backdrops fall back to plain `paper`.
@@ -213,7 +213,8 @@ The full approved plan, with rationale, lives at `~/.claude/plans/we-need-to-pla
 - **Parent priority** (strongest first): an English entry's prose for nodes still in English's own line (en/enm/ang/gmw-pro) → a non-English node's own entry → English prose beyond that line → other prose. English words are walked most-frequent first.
 - **Guard rails:** a proto-language form never *inherits* from an attested word (borrowing into Proto-West Germanic is fine); implied root-to-root links inside one proto-language are refused; prose that returns to English's line, or joins two templates with "+", "and" or "or", is a list rather than a chain. An unresolved step ends the spine where it is; `{{unk}}`/`{{unc}}` flag "Origin uncertain". Never a guess.
 - The built `.sqlite` is committed through **Git LFS** (`.gitattributes`), so a clean clone builds without Python.
-- **First build (dump 2026-09-20):** 525,530 headwords, 728k terms, 930k links, 1,379 languages, 110.9 MB. 94.9% of headwords have an ancestor, 80.2% reach a non-English one, 45.6% a reconstructed root; 90.2% of common words (Zipf ≥ 3). Spine and satellite queries run in under 1 ms.
+- **Current build (dump 2026-09-20, schema v2):** 525,530 headwords, 728k terms, 930k links, 1,379 languages, 18.6k irregular inflections, 113.9 MB. 94.9% of headwords have an ancestor, 80.2% reach a non-English one, 45.6% a reconstructed root; 90.2% of common words (Zipf ≥ 3). In Simulator every app query takes under 3 ms.
+- **Test fixture:** `uv run python -m orior_etym.build --reuse-graph --fixture` writes `OriorTests/Fixtures/EtymologyFixture.sqlite` (0.8 MB): the spines, relatives and homonyms of `FIXTURE_WORDS` in `build.py`. Rebuild it whenever the schema or lineage rules change.
 
 ### Database schema (read-only; GRDB in the app)
 
@@ -228,20 +229,27 @@ terms(id INTEGER PRIMARY KEY, key TEXT NOT NULL,   -- key = "lang:word:etym" (pa
       flags INTEGER NOT NULL DEFAULT 0,              -- 1 offensive, 2 proper noun, 4 reconstructed, 8 origin uncertain, 16 headword
       origin_term_id INTEGER)                        -- oldest attested ancestor before an affix split or reconstruction
 links(child_id, parent_id, relation, is_base, ord, PRIMARY KEY(child_id, parent_id)) WITHOUT ROWID
--- indexes: links(parent_id), terms(lang, fold); no key index (saved words are found by (lang, fold) then key)
+inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregular English forms: "geese" → "goose"
+-- indexes: links(parent_id), terms(lang, fold), and terms_common(frequency DESC, fold) over common English headwords
+--   (partial: lang='en' AND flags & 16 AND homonym = 1 AND frequency > 0) for short-prefix search.
+-- No key index: saved words are found by fold + key (SQLite skip-scans terms(lang, fold)).
 -- meta(key, value): schema_version, source_dump_date, source_sha256, build_date, relations (code map), licence
 ```
 
 - **Spine:** a recursive CTE up the parents where `is_base = 1`.
-- **Satellites:** walk *down* from the spine ancestors through base links only, stopping at the first English word reached; skip the spine, the word's own homonyms, offensive words, proper nouns, hyphenated forms/affixes and unknown-frequency words; closest shared ancestor first, then frequency; limit 6. Computed at runtime so re-centring works on any node. The reference query is `satellites()` in `Tools/etymology/orior_etym/report.py`.
-- **Search:** prefix range on `terms(lang, fold)` for headwords (flags & 16), ordered by frequency, collapsing same-spelled homonyms into one row.
+- **Satellites:** walk *down* from the spine ancestors through base links only, stopping at the first English word reached and never stepping back into the word's own spine; Middle/Old English ancestors aren't starting points (what branches there is the word's own compounds: godmother, seawater). Skip the word's own homonyms, non-main senses (`homonym > 1`: "cellar" the salt-cellar), offensive words, proper nouns, hyphenated forms/affixes and unknown-frequency words. Closest shared ancestor first, then frequency; limit 6; each satellite carries the spine ancestor it hangs from. Computed at runtime so re-centring works on any node. Swift: `EtymologyStore.constellation(for:)`; the pipeline's `satellites()` in `report.py` mirrors it.
+- **Search:** the exact word typed always leads (however rare); then common words via `terms_common` (`INDEXED BY`, walked in frequency order, so "s" is instant), topped up with rare words from the `terms(lang, fold)` range; one row per spelling; exact match first; offensive words only on an exact match.
 - User data refers to words by `key`, never by row `id`, because ids change on every rebuild.
 
 ### App structure (`Orior/`, synchronized groups)
 
 - `App/`: `OriorApp`, `AppModel` (`@Observable`: navigation path, lifted word, frozen frame), `Route`.
 - `Design/`: colour tokens are asset colour sets, used through Xcode's generated symbols (`Color.paper`, `.rubric`; no hand-written Palette file). `Typography` (`.oriorText(.headword)`: system text styles scaled with `Font.scaled(by:)` so Dynamic Type still works, plus `.lineHeight(.multiple(…))`), `Metrics` (`Space`, `Radius`, `ControlSize`), `Glow` (`.glow(.rubric)`: two stacked offset-free shadows), `DesignSpecimenView` (token check; temporary app root until Point exists).
-- `Etymology/`: `EtymologyStore` (GRDB read-only `DatabaseQueue`), `Term`, `Lineage`, `Constellation`, `WordLookup` (NLTagger lemma → fold → terms), `OriginFormatter`.
+- `Etymology/` (built in milestone 5, all `nonisolated` value types plus a `Sendable` store):
+  - `EtymologyStore`: GRDB read-only `DatabaseQueue` over the bundled file; synchronous sub-millisecond queries (`search`, `headwords(folded:)`, `homonyms`, `term(key:)`, `spine`, `parts`, `constellation`, `originLine`). `.bundled` falls back to an empty in-memory store, so missing data reads "Origin unknown". Injected as `@Environment(\.etymologyStore)` (default `.bundled`).
+  - `Term` + `TermFlags`, `Constellation` + `Satellite`, `OriginLine` + `OriginFormatter` ("from Latin, a muscle", "from awe + -some", "Origin uncertain").
+  - `WordLookup`: written form → headwords (as written → irregular table → `Inflection` suffix rules); lowercase spellings first unless only a name exists.
+  - `Fold` (`String.etymologyFold`, byte-for-byte the pipeline's `fold`, including case folding), `Inflection` (mirrors `inflection.py`).
 - `Camera/`: `CameraSession`, `CameraPreview`, `TextRecognizer`, `ContentWordFilter`, `WordTracker`, `FrameSource`.
   - `CameraSession` is an actor owning the `AVCaptureSession`.
   - `CameraPreview` is a `UIViewRepresentable` hosting `AVCaptureVideoPreviewLayer`, because SwiftUI has no camera view.
@@ -264,7 +272,7 @@ links(child_id, parent_id, relation, is_base, ord, PRIMARY KEY(child_id, parent_
 
 1. **Capture:** `AVCaptureVideoDataOutput` on a serial queue with `alwaysDiscardsLateVideoFrames`, and `isDeferredStartEnabled = false` (iOS 26+ defaults it to true, which delays frames). The delegate is `nonisolated` and throttled to about 6–8 fps.
 2. **Recognise:** `RecognizeTextRequest.perform(on:orientation:)` at `.accurate`, which gives word-level boxes (`.fast` gives character boxes). Per-word `NormalizedRect`s come from `boundingBox(for: range)`. Only Sendable values cross to the main actor, and sample buffers are never retained.
-3. **Filter:** `ContentWordFilter` keeps nouns, verbs, adjectives and adverbs and records each word's lemma. Each `NLTagger` is used on one thread only, because taggers aren't thread-safe.
+3. **Filter:** `ContentWordFilter` keeps nouns, verbs, adjectives and adverbs (`NLTagger` lexical class over the whole recognised line, for context). Lemmas come from `WordLookup`, not NLTagger. Each `NLTagger` is used on one thread only, because taggers aren't thread-safe.
 4. **Track:** `WordTracker` outputs one of three states:
    - `.hint`: no words; shows "Point at any word."
    - `.highlights`: shows the "Tap a word" pill.
@@ -286,7 +294,7 @@ A New York `Text` overlay is drawn at the word's screen rect. The sheet presents
 
 ### Milestones (check in after each)
 
-**Status:** milestones 0–4 done on 2026-09-25 (app setup; full etymology database built, tested and bundled). Next: 5.
+**Status:** milestones 0–4 done on 2026-09-25 (app setup; full etymology database built, tested and bundled); milestone 5 done on 2026-09-26 (Swift data layer, fixture tests, all queries < 3 ms in Simulator). Next: 6.
 
 | # | Milestone |
 |---|---|
@@ -338,7 +346,7 @@ xcodebuild test -project Orior.xcodeproj -scheme Orior \
 
 - Always pass `-collect-test-diagnostics never` (the default stalls for minutes on failure).
 - Unit tests use **Swift Testing** (`@Test`, `#expect`); UI flows use XCTest in `OriorUITests`.
-- Keep tests that protect real behaviour: lineage queries, lemmatisation and lookup, the steady-hold / re-trigger logic, the data pipeline. Remove tests that don't.
+- Keep tests that protect real behaviour: lineage queries, fold parity with the pipeline, inflections and lookup, the steady-hold / re-trigger logic, the data pipeline. Remove tests that don't.
 - The camera doesn't work in Simulator. Anything camera-driven needs a device test on Lorenzo's iPhone, plus a way to feed a still image through the Vision pipeline for simulator and tests.
 - Nothing is done until it builds, relevant tests pass, and UI is checked with simulator screenshots in both light and dark.
 

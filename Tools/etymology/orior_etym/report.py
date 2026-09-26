@@ -60,7 +60,8 @@ def satellites(db, term_id: int, limit: int = 6) -> list[str]:
     placeholders = ",".join("?" * len(ids))
     rows = db.execute(f"""
         WITH RECURSIVE ancestors(id, rank) AS (
-          SELECT value, key FROM json_each(?) WHERE key > 0
+          SELECT j.value, j.key FROM json_each(?) j JOIN terms a ON a.id = j.value
+          WHERE j.key > 0 AND a.lang NOT IN ('enm', 'ang')
         ),
         down(id, rank, depth) AS (
           SELECT id, rank, 0 FROM ancestors
@@ -69,13 +70,15 @@ def satellites(db, term_id: int, limit: int = 6) -> list[str]:
           FROM links l JOIN down d ON l.parent_id = d.id
           JOIN terms p ON p.id = d.id
           WHERE l.is_base = 1 AND d.depth < 10 AND (p.lang != 'en' OR d.depth = 0)
+            AND l.child_id NOT IN ({placeholders})
         )
         SELECT t.form, min(d.rank) AS r, t.frequency FROM down d JOIN terms t ON t.id = d.id
         WHERE t.lang = 'en' AND t.flags & 16 AND NOT t.flags & 3 AND t.frequency >= 1
+          AND t.homonym = 1 AND t.fold != (SELECT fold FROM terms WHERE id = ?)
           AND t.id NOT IN ({placeholders})
           AND t.form NOT GLOB '*[-'' ./]*' AND t.form GLOB '[a-z]*' AND length(t.form) > 2
         GROUP BY t.form
-        ORDER BY r, t.frequency DESC LIMIT ?""", (json.dumps(ids), *ids, limit)).fetchall()
+        ORDER BY r, t.frequency DESC LIMIT ?""", (json.dumps(ids), *ids, term_id, *ids, limit)).fetchall()
     return [r[0] for r in rows]
 
 

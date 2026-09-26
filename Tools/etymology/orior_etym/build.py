@@ -15,13 +15,14 @@ import json
 import os
 import sqlite3
 
-from . import enrich, lineage
+from . import enrich, inflection, lineage
 from . import languages as languages_mod
 from .lineage import N_HEADWORD, RELATION_CODES, Graph
-from .paths import APP_DB, SOURCE_JSON
+from .paths import APP_DB, FIXTURE_DB, SOURCE_JSON, STAGE_DB
+from .stage import F_FORM_OF
 from .text import fold
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE languages(
@@ -56,11 +57,21 @@ CREATE TABLE links(
 ) WITHOUT ROWID;
 
 CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID;
+
+-- Irregular English forms the app's suffix rules can't undo ("geese" -> "goose").
+CREATE TABLE inflections(
+  fold TEXT PRIMARY KEY,        -- the inflected form, folded
+  lemma TEXT NOT NULL           -- the headword's fold
+) WITHOUT ROWID;
 """
 
 INDEXES = """
 CREATE INDEX links_parent ON links(parent_id);
 CREATE INDEX terms_fold ON terms(lang, fold);
+-- Search for short prefixes ("s") walks common words in frequency order and stops
+-- after a screenful, instead of ranking every word that starts with "s".
+CREATE INDEX terms_common ON terms(frequency DESC, fold)
+  WHERE lang = 'en' AND flags & 16 AND homonym = 1 AND frequency > 0;
 """
 
 
@@ -77,6 +88,62 @@ def reachable(graph: Graph, min_zipf: float = 0) -> list[int]:
     return sorted(keep)
 
 
+# Words the app's unit tests use. The fixture keeps their spines, every word that
+# branches off those spines (satellite candidates) and their homonyms.
+FIXTURE_WORDS = [
+    "salary", "salt", "sauce", "salad", "halogen", "muscle", "mouse", "robot", "window",
+    "nice", "disaster", "star", "quarantine", "clue", "companion", "unhappy", "happy",
+    "bank", "judgement", "mother", "London", "goose", "child",
+]
+
+
+def fixture_nodes(graph: Graph, words: list[str]) -> list[int]:
+    children: dict[int, list[int]] = {}
+    for child, p in graph.parents.items():
+        children.setdefault(p.base_id, []).append(child)
+    wanted = set(words)
+    heads = [n.id for n in graph.nodes if n.flags & N_HEADWORD and n.group[1] in wanted]
+    seeds = set(heads)
+    for h in heads:
+        for anc in graph.spine(h):
+            frontier = [(anc, 0)]
+            while frontier:
+                nid, depth = frontier.pop()
+                seeds.add(nid)
+                if depth >= 10 or (graph.nodes[nid].lang == "en" and depth > 0):
+                    continue
+                frontier.extend((c, depth + 1) for c in children.get(nid, ()))
+    keep: set[int] = set()
+    stack = list(seeds)
+    while stack:
+        nid = stack.pop()
+        if nid in keep:
+            continue
+        keep.add(nid)
+        if (p := graph.parents.get(nid)) is not None:
+            stack.extend(p.parts)
+    return sorted(keep)
+
+
+def irregular_inflections(headword_folds: set[str], stage_path=STAGE_DB) -> dict[str, str]:
+    """Wiktionary form-of entries ("geese": plural of goose) that the suffix rules in
+    inflection.py can't undo, limited to forms that aren't headwords themselves and
+    lemmas that are."""
+    stage = sqlite3.connect(stage_path)
+    pairs: dict[str, str] = {}
+    for word, target in stage.execute(
+        "SELECT word, alt_target FROM entries WHERE lang='en' AND flags & ? AND alt_target IS NOT NULL ORDER BY id",
+        (F_FORM_OF,),
+    ):
+        form, lemma = fold(word), fold(target)
+        if " " in form or form in headword_folds or lemma not in headword_folds or form == lemma:
+            continue
+        if lemma in inflection.candidates(form):
+            continue
+        pairs.setdefault(form, lemma)
+    return pairs
+
+
 def node_key(node) -> str:
     if node.group:
         lang, word, etym = node.group
@@ -84,9 +151,10 @@ def node_key(node) -> str:
     return f"{node.lang}:{node.form}:0"
 
 
-def write(graph: Graph, path=APP_DB, min_zipf: float = 0, rare_definitions: bool = True) -> dict:
+def write(graph: Graph, path=APP_DB, min_zipf: float = 0, rare_definitions: bool = True,
+          keep: list[int] | None = None) -> dict:
     langs = languages_mod.load()
-    keep = reachable(graph, min_zipf)
+    keep = keep if keep is not None else reachable(graph, min_zipf)
     new_id = {old: i for i, old in enumerate(keep, 1)}
     homonym = enrich.homonym_order(graph)
 
@@ -136,6 +204,9 @@ def write(graph: Graph, path=APP_DB, min_zipf: float = 0, rare_definitions: bool
             links.append((new_id[old], new_id[part], rel, 1 if i == p.base else 0, i))
     db.executemany("INSERT INTO links VALUES (?,?,?,?,?)", links)
 
+    headword_folds = {r[3] for r in rows if r[4] == "en" and r[11] & N_HEADWORD}
+    db.executemany("INSERT INTO inflections VALUES (?,?)", sorted(irregular_inflections(headword_folds).items()))
+
     db.executemany("INSERT INTO languages VALUES (?,?,?)", (
         (c, langs.get(c, {}).get("name", c), int(bool(langs.get(c, {}).get("reconstructed"))))
         for c in sorted(used_langs)))
@@ -173,6 +244,7 @@ def main() -> None:
     ap.add_argument("--min-zipf", type=float, default=0, help="drop headwords rarer than this wordfreq Zipf value")
     ap.add_argument("--no-rare-definitions", action="store_true", help="omit definitions of words wordfreq doesn't know")
     ap.add_argument("--out", default=str(APP_DB))
+    ap.add_argument("--fixture", action="store_true", help="write the small test fixture to OriorTests/Fixtures")
     args = ap.parse_args()
     if args.reuse_graph:
         graph = lineage.load()
@@ -180,7 +252,11 @@ def main() -> None:
         graph, _ = lineage.build()
         lineage.save(graph)
     from pathlib import Path
-    stats = write(graph, Path(args.out), args.min_zipf, not args.no_rare_definitions)
+    if args.fixture:
+        args.out = str(FIXTURE_DB)
+        stats = write(graph, FIXTURE_DB, keep=fixture_nodes(graph, FIXTURE_WORDS))
+    else:
+        stats = write(graph, Path(args.out), args.min_zipf, not args.no_rare_definitions)
     mb = stats["bytes"] / 1e6
     print(f"built {Path(args.out).name}: {stats['terms']:,} terms ({stats['headwords']:,} headwords), "
           f"{stats['links']:,} links, {stats['languages']} languages, {mb:.1f} MB")

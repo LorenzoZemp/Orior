@@ -1,6 +1,6 @@
 # Etymology database report
 
-Source dump 2026-09-20 · built 2026-09-25 · 110.9 MB · schema v1
+Source dump 2026-09-20 · built 2026-09-26 · 113.9 MB · schema v2
 
 ## Coverage
 
@@ -18,23 +18,21 @@ Common words (Zipf ≥ 3, 23,995): 90.2% have an ancestor.
 ## Golden words
 
 - English **salary** → Middle English *salarie* → Anglo-Norman *salarie* → Old French *salaire* “salary” → Latin *salārium* “wages” → Latin *salārius* “relating to salt” → Latin *sāl* “salt” → Proto-Italic **sāls* “salt” → Proto-Indo-European **sḗh₂l* “salt”
-  - satellites: cellar, sauce, salad, salsa, sal, saline
+  - satellites: sauce, salad, salsa, saline, saucer, salami
 - English **muscle** → Middle English *muscle* “muscle” → Middle French *muscle* “muscle” → Latin *mūsculus* “mussel, muscle” → Latin *mūs* “mouse” → Proto-Italic **mūs* “mouse” → Proto-Indo-European **múHs* “mouse”
   - satellites: mussel, musculature, musculus, murine, mouse, myocardium
 - English **window** → Middle English *wyndowe* “A window” → Old Norse *vindauga* “window” → Old Norse *auga* “eye” → Proto-Norse **ᚨᚢᚷᛟ* → Proto-Germanic **augô* “eye” → Proto-Indo-European **h₃ekʷ-* “eye; to see”
   - satellites: eye, anthropology, optics, synopsis, myopia, synoptic
 - English **nice** → Middle English *nyce* “foolish, simple, ignorant, naive” → Old French *nice* → Latin *nescius* “ignorant, not knowing” → Latin *nesciō* “not to know” → Latin *sciō* “to know” → Proto-Italic **skijō* → Proto-Indo-European **skey-* “to split” → Proto-Indo-European **sek-* “to cut”
-  - satellites: nicely, science, scientific, conscious, conscience, omniscient
+  - satellites: science, scientific, conscious, conscience, omniscient, prescient
 - English **disaster** → Middle French *desastre* “disaster” → Italian *disastro* “disaster” → Latin *astrum* “star” → Ancient Greek *ἄστρον* “star” → Ancient Greek *ἀστήρ* “celestial body” → Proto-Hellenic **astḗr* “star” → Proto-Indo-European **h₂stḗr* “star” → Proto-Indo-European **h₂eHs-* “to be dry; to burn; hearth; ashes”
   - satellites: astral, astrological, astronautics, astroid, asteroid, asterisk
 - English **quarantine** → Venetan *quarantena* “forty days” → Italian *quaranta* “forty” → Latin *quadrāgintā* “forty” → Proto-Indo-European **kʷétwr̥dḱomt* “four-ten”
-  - satellites: carene
 - English **clue** → Middle English *clew* → Old English *clēowen* → Proto-West Germanic **kliuwīn* “ball, clump” → Proto-Germanic **kliuwīną* → Proto-Indo-European **glew-* “to ball up, clump together; lump, swelling”
-  - satellites: clew
 - English **robot** → Czech *robot* “robot” → Czech *robota* “drudgery, servitude” → Old Czech *robota* “servitude, enslavement” → Proto-Slavic **orbòta* “work” → Proto-Slavic **orbiti* “to do, to work” → Proto-Slavic **õrbъ* “servant, slave” → Proto-Balto-Slavic **árbas* “servant, slave” → Proto-Indo-European **h₃órbʰos* “orphan” → Proto-Indo-European **h₃erbʰ-* “to change ownership”
-  - satellites: orphan, orb, orbital, exorbitant, orbita
+  - satellites: orphan, orbital, exorbitant, orbita
 - English **companion** → Middle English *companion* → Old French *compaignon* “companion” → Latin *compāniō* “comrade” → Latin *pānis* “bread” → Proto-Indo-European **peh₂-* “to guard, graze, feed”
-  - satellites: company, accompany, accompaniment, pain, pav, pannier
+  - satellites: company, accompany, accompaniment, pannier, empanada, frangipani
 
 ## Suspected breaks
 

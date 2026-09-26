@@ -22,3 +22,5 @@ GRAPH_DB = WORK / "graph.sqlite"
 
 # The app bundles this file.
 APP_DB = ROOT.parent.parent / "Orior" / "Resources" / "Etymology.sqlite"
+# A small extract for the app's unit tests (uv run python -m orior_etym.build --reuse-graph --fixture).
+FIXTURE_DB = ROOT.parent.parent / "OriorTests" / "Fixtures" / "EtymologyFixture.sqlite"
