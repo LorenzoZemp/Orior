@@ -1,43 +1,67 @@
-//
-//  OriorUITests.swift
-//  OriorUITests
-//
-//  Created by Lorenzo Sae-Phoo Zemp on 25/9/2026.
-//
-
 import XCTest
 
+/// The main reading flow: search for a word, open its sheet, explore its
+/// history, re-centre on an ancestor and walk back.
 final class OriorUITests: XCTestCase {
+    private var app: XCUIApplication!
 
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
-    @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
-        let app = XCUIApplication()
+        app = XCUIApplication()
+        // An empty, in-memory library for every run.
+        app.launchArguments = ["-OriorUITestMode"]
         app.launch()
-
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // XCUIAutomation Documentation
-        // https://developer.apple.com/documentation/xcuiautomation
     }
 
     @MainActor
-    func testLaunchPerformance() throws {
-        // This measures how long it takes to launch your application.
-        measure(metrics: [XCTApplicationLaunchMetric()]) {
-            XCUIApplication().launch()
-        }
+    func testSearchOpensTheSheetAndExplore() throws {
+        app.buttons["Search"].tap()
+        let field = app.textFields["Search any word"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("salary")
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'salary'")).firstMatch.tap()
+        let explore = app.buttons["Explore"]
+        XCTAssertTrue(explore.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["salary"].exists)
+
+        explore.tap()
+        let word = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'English, salary'")).firstMatch
+        XCTAssertTrue(word.waitForExistence(timeout: 5))
+        XCTAssertTrue(word.isSelected, "The word itself is the current node")
+
+        // Re-centre on Latin sāl, then back returns to salary before leaving.
+        let sal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Latin, sāl,'")).firstMatch
+        sal.tap()
+        XCTAssertTrue(sal.waitForSelection(timeout: 3))
+        app.buttons["Back"].tap()
+        XCTAssertTrue(word.waitForSelection(timeout: 3))
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.buttons["Search"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testLookedUpWordsAppearInRecent() throws {
+        app.buttons["Search"].tap()
+        let field = app.textFields["Search any word"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("muscle\n")
+        XCTAssertTrue(app.buttons["Explore"].waitForExistence(timeout: 5), "sheet opened")
+        app.buttons["Close"].tap()
+
+        field.tap()
+        app.buttons["Clear text"].tap()
+        // The header is styled uppercase, so match it either way.
+        let header = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'recent'")).firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 5), "Recent header")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'muscle'")).firstMatch.exists, "muscle row")
+    }
+}
+
+private extension XCUIElement {
+    func waitForSelection(timeout: TimeInterval) -> Bool {
+        let predicate = NSPredicate(format: "isSelected == true")
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: self)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 }

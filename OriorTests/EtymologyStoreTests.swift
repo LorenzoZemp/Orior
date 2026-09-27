@@ -98,6 +98,16 @@ struct EtymologyStoreTests {
         }
     }
 
+    /// Each satellite names the language its branch passed through: salt leaves
+    /// the Proto-Indo-European root through Germanic, not Latin.
+    @Test func satellitesNameTheirBranchLanguage() throws {
+        let salary = try store.constellation(for: Fixture.word("salary"))
+        let root = try #require(salary.root)
+        let fromRoot = try store.constellation(for: root).satellites
+        let salt = try #require(fromRoot.first { $0.term.form == "salt" })
+        #expect(salt.via?.contains("Germanic") == true)
+    }
+
     @Test func satellitesSkipTheWordsOwnCompounds() throws {
         let forms = try store.constellation(for: Fixture.word("mother")).satellites.map(\.term.form)
         #expect(!forms.contains("godmother"))

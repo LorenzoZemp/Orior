@@ -190,7 +190,7 @@
 			mainGroup = A9356C00306667FF00DAD1FF;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				A9356C403066700000DAD1FF /* XCRemoteSwiftPackageReference "GRDB.swift" */,
+				A9356C403066700000DAD1FF /* XCRemoteSwiftPackageReference "GRDB" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A9356C0A306667FF00DAD1FF /* Products */;
@@ -375,6 +375,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = CQBWLP3366;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -406,6 +407,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = CQBWLP3366;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -558,7 +560,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		A9356C403066700000DAD1FF /* XCRemoteSwiftPackageReference "GRDB.swift" */ = {
+		A9356C403066700000DAD1FF /* XCRemoteSwiftPackageReference "GRDB" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/groue/GRDB.swift";
 			requirement = {
@@ -571,7 +573,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		A9356C413066700000DAD1FF /* GRDB */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A9356C403066700000DAD1FF /* XCRemoteSwiftPackageReference "GRDB.swift" */;
+			package = A9356C403066700000DAD1FF /* XCRemoteSwiftPackageReference "GRDB" */;
 			productName = GRDB;
 		};
 /* End XCSwiftPackageProductDependency section */

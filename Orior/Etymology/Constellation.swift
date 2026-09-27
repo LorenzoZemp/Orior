@@ -18,6 +18,9 @@ nonisolated struct Constellation: Hashable, Sendable {
 nonisolated struct Satellite: Identifiable, Hashable, Sendable {
     let term: Term
     let ancestorID: Int64
+    /// The language where its branch left the spine ("Proto-Germanic" for salt
+    /// off *seh₂l-), shown as "via Germanic".
+    let via: String?
 
     var id: Int64 { term.id }
 }

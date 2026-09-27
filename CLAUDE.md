@@ -45,13 +45,20 @@ Three core moments (**point, lift, explore**) plus search, saved and settings. E
 ### 2. Lift (word sheet) — the signature moment
 - The word is drawn in New York exactly over its position in the camera image, then animates up into a Liquid Glass sheet at the **medium detent** (`radius-lg`, concentric with the device). Slow ease-out, no bounce.
 - Sheet contents, centred, top to bottom: language and part of speech (`label`, `ink-muted`, e.g. "English · noun") → the word (`headword`) → a 32pt `hairline` rule → one-line definition (`body`, `ink-muted`) → full-width **Explore** capsule in `rubric`.
-- A word with no data shows "Origin unknown" in place of the definition and hides Explore.
+- A word with no data shows "Origin unknown" in place of the definition and hides Explore. A word with a definition but no ancestors keeps its definition, adds a quiet "Origin unknown" (or "Origin uncertain") in `caption`, and hides Explore.
+- **Homonyms** (decided 2026-09-27): dictionary-style superscript numbers (¹ ² ³ ⁴) under the label line, the selected one in `ink`, the rest `inkMuted`; shown only when there are several.
+- **Close:** a 44pt glass `xmark` button top-left (`role: .close`).
+- **Height:** the medium detent when any sense has something to explore, with the word block centred above Explore; otherwise the sheet fits its content (a `.height` detent). The definition slot is as tall as the longest sense, so switching senses never moves the word.
+- The Explore capsule's text is `paper` (dark on dark-mode rubric as in the mockup, light on light-mode rubric for contrast).
 
 ### 3. Explore (constellation)
 - **Spine first:** the path from the word back to its oldest root reads top to bottom (e.g. salary → *salarie* → *salārium* → *sāl* → *\*seh₂l-*). Spine nodes are joined by a 1pt line in `ink` at 28%.
 - **Satellites:** related words sharing the root (salad, sauce, salt, halogen) drift beside the spine, attached to their parent with a gentle curve in `verdigris` at 45%.
 - Nodes glow instead of having borders: current word `glow-rubric`, oldest root `glow-gilt` (form set in `gilt`), satellites `glow-verdigris` (form in `verdigris`), other spine nodes `glow-ink`. Any edge is a 1pt line at ~30% of the glow colour.
 - Background: a **frozen, blurred camera frame** under glass. Never a live feed (battery).
+- **Spine cards fit their words** (104–176pt wide, measured from form, language and caption); satellites are 88×56 in fixed columns at the screen edges, stacked 24pt apart. Every spine step is shown (salary has 9), scrolling when taller than the screen.
+- **Satellite line:** "via" + the language where the branch left the spine, shortened ("via Germanic", "via Greek", "via Vulgar Latin"); omitted when that's just the ancestor's own language or English.
+- The node's language uses the `label` face without uppercase, so "Proto-Indo-European" fits.
 - Keep visible words few. The drift stops with Reduce Motion on or the "Floating constellation" setting off.
 - Top bar (44pt glass buttons): back (`chevron.left`) top-left; **save word** top-right, a `bookmark` that toggles to `bookmark.fill` when the current word is saved (and back again to unsave). Accessibility label "Save word" / "Unsave word".
 
@@ -245,8 +252,8 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
 
 ### App structure (`Orior/`, synchronized groups)
 
-- `App/`: `OriorApp`, `AppModel` (`@Observable`: navigation path, lifted word, frozen frame), `Route`.
-- `Design/`: colour tokens are asset colour sets, used through Xcode's generated symbols (`Color.paper`, `.rubric`; no hand-written Palette file). `Typography` (`.oriorText(.headword)`: system text styles scaled with `Font.scaled(by:)` so Dynamic Type still works, plus `.lineHeight(.multiple(…))`), `Metrics` (`Space`, `Radius`, `ControlSize`), `Glow` (`.glow(.rubric)`: two stacked offset-free shadows), `DesignSpecimenView` (token check; temporary app root until Point exists).
+- `App/`: `OriorApp` (creates the `ModelContainer`; `-OriorUITestMode` makes it in-memory), `RootView` (stack + word sheet + lift overlay), `AppModel` (`@Observable`: navigation path, sheet item, lift event, frozen frame), `Route`.
+- `Design/`: colour tokens are asset colour sets, used through Xcode's generated symbols (`Color.paper`, `.rubric`; no hand-written Palette file). `Typography` (`.oriorText(.headword)`: system text styles scaled with `Font.scaled(by:)` so Dynamic Type still works, plus `.lineHeight(.multiple(…))`), `Metrics` (`Space`, `Radius`, `ControlSize`), `Glow` (`.glow(.rubric)`: two stacked offset-free shadows), `DesignSpecimenView` (token check, previews only).
 - `Etymology/` (built in milestone 5, all `nonisolated` value types plus a `Sendable` store):
   - `EtymologyStore`: GRDB read-only `DatabaseQueue` over the bundled file; synchronous sub-millisecond queries (`search`, `headwords(folded:)`, `homonyms`, `term(key:)`, `spine`, `parts`, `constellation`, `originLine`). `.bundled` falls back to an empty in-memory store, so missing data reads "Origin unknown". Injected as `@Environment(\.etymologyStore)` (default `.bundled`).
   - `Term` + `TermFlags`, `Constellation` + `Satellite`, `OriginLine` + `OriginFormatter` ("from Latin, a muscle", "from awe + -some", "Origin uncertain").
@@ -258,15 +265,21 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
   - `TextRecognizer` uses Vision `RecognizeTextRequest`.
   - `WordTracker` is a pure state machine.
   - `FrameSource` is a protocol, with a debug still-image source for Simulator and tests.
-- `Library/`: `SavedWord` and `RecentWord` (`@Model`), `LibraryStore`, `Settings` (`@AppStorage` keys).
-- `Screens/`: `Point/`, `Lift/`, `Explore/`, `Search/`, `Saved/`, `Settings/` (plus `SourcesView`).
+- `Library/`: `RecentWord` (`@Model`; `record` keeps one entry per spelling, newest first, capped at 50, trimmed in memory because `fetchOffset` ignores unsaved inserts), `Settings` (`SettingsKey` for `@AppStorage`). `SavedWord` comes in milestone 9.
+- `Screens/`:
+  - `Point/`: `PointView` (placeholder on `paper` until milestone 10), `WordHighlight`, and a DEBUG-only `SamplePage` of printed text whose highlights run the real lift.
+  - `Lift/`: `WordSheet`, `LiftOverlay`.
+  - `Search/`: `SearchView` (Recent via `@Query`, results as you type), `SearchBar`.
+  - `Explore/`: `ExploreView` (history, back, `ConstellationStage`), `ConstellationLayout` (pure), `ConstellationScene` (pure: one frame of glide/dissolve + drift), `Drift`, `ConstellationNodeView`, `NodeWidth` (measures spine cards with UIFont versions of the node fonts, because the layout needs widths before views exist).
+  - `Shared/`: `Backdrop`, `WordRow`, `CapsuleButtonStyle`, `GlassCircleButton` (exact 44/56pt glass circle; `.buttonStyle(.glass)` sizes to the symbol and ignores an outer frame).
+  - Later: `Saved/`, `Settings/` (plus `SourcesView`).
 - `Resources/`: `Etymology.sqlite`, `Localizable.xcstrings`.
 
 ### State and navigation
 
 - `OriorApp` creates `AppModel`, `EtymologyStore` and the `ModelContainer` once and injects them (the store via an `@Entry` environment value with a stable default).
-- **Navigation:** `NavigationStack(path:)` rooted at `PointView`, with `Route` = `.search`, `.saved`, `.settings`, `.sources`, `.explore(key)`. Pushed screens use native toolbar items, which get Liquid Glass automatically. Point hides the bar and places two `.buttonStyle(.glass)` circle buttons in the corners.
-- **Word sheet:** `.sheet(item:)` at the root with `.presentationDetents([.medium])` and the default glass background (no `presentationBackground`). Explore sets a pending route, dismisses, then pushes.
+- **Navigation:** `NavigationStack(path:)` rooted at `PointView`, with `Route` = `.search`, `.saved`, `.settings`, `.sources`, `.explore(key)`. Pushed screens use native toolbar items, which get Liquid Glass automatically. Point hides the bar and places two `GlassCircleButton`s in the corners.
+- **Word sheet:** `.sheet(item:)` at the root with the default glass background (no `presentationBackground`); the sheet sets its own detent. Explore sets a pending route, dismisses, then pushes in `onDismiss`. Every sense viewed is recorded in Recent.
 - **SwiftData:** saved words use a CloudKit configuration, or `.none` when the iCloud toggle is off; the toggle applies on the next launch and its footer says so. Recents use a local-only configuration. CloudKit can't enforce `.unique`, so every attribute has a default and duplicates are removed on read by `key`.
 - **Camera lifecycle:** the capture session runs only while Point is visible. Recognition pauses while the sheet is up. On leaving Point, the last frame (downscaled `CGImage`) becomes `AppModel.frozenFrame` for the blurred backdrops.
 
@@ -286,17 +299,20 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
 
 A New York `Text` overlay is drawn at the word's screen rect. The sheet presents with `.navigationTransition(.zoom(sourceID:in:))` from a `matchedTransitionSource` at that rect (zoom works for sheets), and the overlay eases up and fades as the headword appears. `matchedGeometryEffect` does not cross the sheet boundary. The fallback is the plain zoom.
 
+Spike status (2026-09-27): built in `LiftOverlay` + `SamplePage`, driven from a fixed rect in Simulator. The overlay lives in the root's overlay, so it rises *beneath* the sheet's glass; the zoom hides the source word while the sheet is up. Needs a feel check on device.
+
 ### Explore constellation
 
-- **Layout:** a pure, unit-tested `ConstellationLayout`. The spine is centred top to bottom with a 24 pt gap; satellites alternate sides beside the ancestor they descend from. It goes in a vertical `ScrollView` if taller than the screen.
+- **Layout:** a pure, unit-tested `ConstellationLayout`. The spine is centred top to bottom with a 24 pt gap; satellites alternate sides per ancestor (left a little above, right a little below, so branches curve), pushed down to clear each other; affix parts sit beside the word. It goes in a vertical `ScrollView`, centred when shorter than the screen.
 - **Nodes and lines:** nodes are `Button`s with VoiceOver labels (language, form, gloss) and the `Glow` modifier. Lines are drawn in one `Canvas` behind the nodes.
 - **Drift:** `TimelineView(.animation)` applies a small seeded sine offset. It's off with Reduce Motion or the Floating constellation setting off.
-- **Re-centre:** `withAnimation(.smooth)` with `matchedGeometryEffect` ids keyed by term key.
+- **Re-centre:** one `TimelineView` drives both drift and re-centre (0.7 s ease-out cubic): `ConstellationScene` interpolates node frames between the old and new layouts by term key, fades newcomers in and leavers out, and the `Canvas` lines follow the same frames. (`withAnimation` can't move `Canvas` lines, so nodes would have glided while lines jumped.) Reduce Motion cross-fades instead of gliding. The timeline pauses when nothing moves.
+- **History:** a stack in `ExploreView`; the toolbar back button walks it, then leaves. Hiding the system back button disables the edge swipe (no SwiftUI API restores it).
 - **Performance:** if the shadows are too costly on device, apply `drawingGroup()` to the node layer.
 
 ### Milestones (check in after each)
 
-**Status:** milestones 0–4 done on 2026-09-25 (app setup; full etymology database built, tested and bundled); milestone 5 done on 2026-09-26 (Swift data layer, fixture tests, all queries < 3 ms in Simulator). Next: 6.
+**Status:** milestones 0–4 done on 2026-09-25 (app setup; full etymology database built, tested and bundled); milestone 5 done on 2026-09-26 (Swift data layer, fixture tests, all queries < 3 ms in Simulator); milestones 6, 6b (Simulator part) and 7–8 built on 2026-09-27 (Search + Recent + word sheet, lift spike, Explore with drift/re-centre/history; layout, scene and Recent unit tests; search → sheet → Explore UI tests). Pending: device check of the lift and constellation performance. Next: 9.
 
 | # | Milestone |
 |---|---|
@@ -354,5 +370,6 @@ xcodebuild test -project Orior.xcodeproj -scheme Orior \
 
 ## Deferred decisions
 
-- **Explore button contrast in light mode:** the mockup puts dark text on the `rubric` capsule. That reads well on dark-mode rubric (#D0685A) but weakly on light-mode rubric (#8E2A22). Keep the mockup for now and revisit with real usage.
+- **Explore button contrast in light mode:** resolved 2026-09-27 by setting the capsule text in `paper` (see Lift).
+- **Explore swipe-back:** the custom back button (needed to walk re-centre history) disables the edge swipe. Options: accept it, push each re-centre as a real route (native back + swipe, but a push instead of an in-place glide), or a small UIKit shim.
 - Design-system READMEs mention iOS 26; the target is iOS 27, so use iOS 27 APIs.

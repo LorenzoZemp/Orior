@@ -246,6 +246,9 @@ nonisolated final class EtymologyStore: Sendable {
     /// first English word reached, and never back into the word's own spine (what
     /// branches there is the word's own family: "godmother" for "mother"). Middle
     /// and Old English ancestors aren't starting points for the same reason.
+    /// Each satellite also records the language its branch passed through ("via
+    /// Greek" for halogen off Proto-Indo-European *seh₂l-), or the ancestor's own
+    /// language when it came straight into English.
     /// Skips the word's own homonyms, names, offensive words, hyphenated forms and
     /// affixes, and words too rare for wordfreq; only each spelling's main sense
     /// counts ("cellar" the room, not the salt-cellar homonym). Closest relatives
@@ -272,15 +275,20 @@ nonisolated final class EtymologyStore: Sendable {
 
         let rows = try Row.fetchAll(db, sql: """
             WITH RECURSIVE starts(id, rank) AS (VALUES \(startValues)),
-            down(id, rank, depth) AS (
-              SELECT id, rank, 0 FROM starts
+            down(id, rank, depth, start_lang, via) AS (
+              SELECT s.id, s.rank, 0, a.lang, NULL FROM starts s JOIN terms a ON a.id = s.id
               UNION
-              SELECT l.child_id, d.rank, d.depth + 1
+              SELECT l.child_id, d.rank, d.depth + 1, d.start_lang,
+                     -- The branch language: the first step outside the ancestor's
+                     -- own language and English's line ("salt" via Proto-Germanic).
+                     coalesce(d.via, CASE WHEN c.lang NOT IN (d.start_lang, 'en', 'enm', 'ang') THEN c.lang END)
               FROM links l JOIN down d ON l.parent_id = d.id JOIN terms p ON p.id = d.id
+              JOIN terms c ON c.id = l.child_id
               WHERE l.is_base = 1 AND d.depth < 10 AND (p.lang != 'en' OR d.depth = 0)
                 AND l.child_id NOT IN (\(spineList))
             )
-            SELECT \(Term.selection), min(d.rank) AS rank
+            SELECT \(Term.selection), min(d.rank) AS rank,
+                   (SELECT name FROM languages WHERE code = coalesce(d.via, d.start_lang)) AS via_name
             FROM down d JOIN terms t ON t.id = d.id \(Term.languageJoin)
             WHERE t.lang = 'en' AND t.flags & 16 AND t.flags & 3 = 0 AND t.frequency >= 1
               AND t.homonym = 1 AND t.fold != ?
@@ -292,7 +300,8 @@ nonisolated final class EtymologyStore: Sendable {
             """, arguments: arguments)
         return try rows.map { row in
             let rank: Int = row["rank"]
-            return Satellite(term: try Term(row: row), ancestorID: spine[rank].id)
+            // SQLite takes bare columns (via_name) from the row that won min(rank).
+            return Satellite(term: try Term(row: row), ancestorID: spine[rank].id, via: row["via_name"])
         }
     }
 }
