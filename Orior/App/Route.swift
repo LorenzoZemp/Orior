@@ -1,6 +1,7 @@
 /// Screens pushed onto the navigation stack above Point.
-/// (Explore opens full screen over the word sheet instead, so closing it
-/// returns to the sheet.)
+/// (Explore opens full screen over whatever opened it instead, so closing it
+/// returns there.)
 enum Route: Hashable {
     case search
+    case saved
 }

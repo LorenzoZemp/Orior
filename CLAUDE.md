@@ -62,7 +62,7 @@ Three core moments (**point, lift, explore**) plus search, saved and settings. E
 - Keep visible words few. The drift stops with Reduce Motion on or the "Floating constellation" setting off.
 - **Opens full screen over the word sheet**, zooming out of the Explore button; leaving Explore reveals the sheet again.
 - **Interaction** (decided 2026-09-27): tap a node to open it in place (280pt card: form, language, full meaning, "Touch and hold to explore"), dimming the rest; tap anywhere to close it. **Touch and hold** a node to dive into its own constellation (a layer deeper, with a haptic). Drag anywhere to move the constellation 1:1 in any direction; on release it springs back (tall spines keep their vertical scroll, within bounds, with a flick's momentum). No edge swipe-back (accepted).
-- Top bar (44pt glass buttons): on the first layer, back (`chevron.left`) top-left leaves Explore. Once deeper, an `xmark` top-left leaves Explore and the back arrow glides to a top-right glass group to climb one layer. **Save word** joins that top-right group, a `bookmark` that toggles to `bookmark.fill` when the current word is saved (and back again to unsave). Accessibility label "Save word" / "Unsave word".
+- Top bar (44pt glass buttons): on the first layer, back (`chevron.left`) top-left leaves Explore. Once deeper, an `xmark` top-left leaves Explore and the back arrow glides top right into **one glass capsule** with save (the circle around save grows into the capsule) to climb one layer. **Save word** sits top right, a `bookmark` that toggles to `bookmark.fill` when the current word is saved (and back again to unsave). Accessibility label "Save word" / "Unsave word".
 
 ### 4. Search
 - Same frozen, blurred backdrop. Back (`chevron.left`) top-left; `bookmark` top-right opens Saved (44pt glass buttons).
@@ -77,7 +77,7 @@ Three core moments (**point, lift, explore**) plus search, saved and settings. E
 - Same backdrop; back button and centred New York title.
 - **Reading:** Lift words automatically (default on), Haptics, Floating constellation.
 - **Appearance:** System / Light / Dark (segmented).
-- **Library:** Sync saved words with iCloud, Clear recent searches (the one `rubric` element on the screen).
+- **Library:** Sync saved words with iCloud (arrives with milestone 16), Clear recent searches (the one `rubric` element on the screen).
 - **About:** Sources and credits (required by Wiktionary's licence), Rate Orior, Send feedback.
 - **Footer** (`caption`, `inkMuted`, centred), two lines: "Orior 1.0 · Made with Love in Melbourne" (version from the bundle) and "Camera images never leave your iPhone."
 
@@ -254,36 +254,43 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
 
 ### App structure (`Orior/`, synchronized groups)
 
-- `App/`: `OriorApp` (creates the `ModelContainer`; `-OriorUITestMode` makes it in-memory), `RootView` (stack + word sheet + lift overlay), `AppModel` (`@Observable`: navigation path, sheet item, lift event, frozen frame), `Route` (`.search` for now; Explore is a cover, not a route).
+- `App/`: `OriorApp` (creates the `ModelContainer`; `-OriorUITestMode` makes it in-memory), `RootView` (stack + word sheet + lift overlay), `AppModel` (`@Observable`: navigation path, sheet item, lift event, frozen frame, `isExploring` so the camera pauses under Explore), `Route` (`.search`, `.saved`; Explore is a cover, not a route).
 - `Design/`: colour tokens are asset colour sets, used through Xcode's generated symbols (`Color.paper`, `.rubric`; no hand-written Palette file). `Typography` (`.oriorText(.headword)`: system text styles scaled with `Font.scaled(by:)` so Dynamic Type still works, plus `.lineHeight(.multiple(…))`), `Metrics` (`Space`, `Radius`, `ControlSize`), `Glow` (`.glow(.rubric)`: two stacked offset-free shadows), `DesignSpecimenView` (token check, previews only).
 - `Etymology/` (built in milestone 5, all `nonisolated` value types plus a `Sendable` store):
   - `EtymologyStore`: GRDB read-only `DatabaseQueue` over the bundled file; synchronous sub-millisecond queries (`search`, `headwords(folded:)`, `homonyms`, `term(key:)`, `spine`, `parts`, `constellation`, `originLine`). `.bundled` falls back to an empty in-memory store, so missing data reads "Origin unknown". Injected as `@Environment(\.etymologyStore)` (default `.bundled`).
   - `Term` + `TermFlags`, `Constellation` + `Satellite`, `OriginLine` + `OriginFormatter` ("from Latin, a muscle", "from awe + -some", "Origin uncertain").
   - `WordLookup`: written form → headwords. Candidates: as written → irregular table ("did" → do) → `Inflection` suffix rules, applied twice ("settings" → set). A lowercase or exactly-as-written headword beats a capitalised one (did ≠ the acronym DID; "Paris" stays Paris); a base form with ancestors beats an exact match without any ("asked" → ask), if the base has 3+ letters. Mirrors `lookup()` in `report.py`.
   - `Fold` (`String.etymologyFold`, byte-for-byte the pipeline's `fold`, including case folding), `Inflection` (mirrors `inflection.py`).
-- `Camera/`: `CameraSession`, `CameraPreview`, `TextRecognizer`, `ContentWordFilter`, `WordTracker`, `FrameSource`.
-  - `CameraSession` is an actor owning the `AVCaptureSession`.
+- `Camera/`: `CameraSession`, `CameraPreview`, `CameraAccess` (milestone 10); `TextRecognizer`, `ContentWordFilter`, `PreviewMapping` (milestone 11); `WordTracker` (milestone 12).
+  - `CameraSession` is an actor owning the `AVCaptureSession`, running on its own serial queue (custom executor), so `startRunning()` never blocks the main thread. The preview layer gets the session through `nonisolated(unsafe) let captureSession`. 1080p, continuous autofocus restricted to near, portrait buffers (`videoRotationAngle = 90`), `isDeferredStartEnabled = false`.
+  - `FrameReceiver` (the video output's delegate) keeps a 640px copy of a frame twice a second in a `Mutex` for the frozen backdrop, and while recognition is on hands ~7 frames a second to Vision, one in flight at a time, publishing `RecognizedFrame`s on an `AsyncStream` (Point is its one consumer). Sample buffers are never stored; a pixel buffer is only lent (`sending`) to one Vision read.
+  - `TextRecognizer`: `RecognizeTextRequest` at `.accurate`, en-US, language correction; each content word's box from `boundingBox(for:)`, flipped to a top-left origin. `ContentWordFilter`: `NLTagger` lexical class over the whole line (nouns, verbs, adjectives, adverbs), minus helper verbs (is, were, had, …), letters only, 2+ characters; one tagger per frame.
+  - `PreviewMapping`: plain aspect-fill arithmetic from a normalised box to the screen. The buffers are already upright, so `layerRectConverted(fromMetadataOutputRect:)` (which expects unrotated sensor coordinates) isn't used.
+  - No `FrameSource` protocol: in Simulator (and the recognizer test) a rendered `StillFrame.page()` goes through the same `TextRecognizer`, replacing the old hand-made sample page.
+  - `CameraAccess`: `.undetermined` (asked on first appear) / `.granted` / `.denied` / `.unavailable` (Simulator). DEBUG: `-OriorCameraAccess denied` forces the denied prompt for screenshots.
   - `CameraPreview` is a `UIViewRepresentable` hosting `AVCaptureVideoPreviewLayer`, because SwiftUI has no camera view.
   - `TextRecognizer` uses Vision `RecognizeTextRequest`.
   - `WordTracker` is a pure state machine.
   - `FrameSource` is a protocol, with a debug still-image source for Simulator and tests.
-- `Library/`: `RecentWord` (`@Model`; `record` keeps one entry per spelling, newest first, capped at 50, trimmed in memory because `fetchOffset` ignores unsaved inserts), `Settings` (`SettingsKey` for `@AppStorage`). `SavedWord` comes in milestone 9.
+- `Library/`: `RecentWord` (`@Model`; `record` keeps one entry per spelling, newest first, capped at 50, trimmed in memory because `fetchOffset` ignores unsaved inserts), `SavedWord` (`@Model`; `toggle` removes every copy, `unique` drops duplicates on read, ready for sync), `LibraryContainer.make(inMemory:)` (the one place the container is built; unit tests use it too, because SwiftData crashes when one process holds differently shaped models of the same classes), `Settings` (`SettingsKey` for `@AppStorage`; any key can be set from the scheme's launch arguments, e.g. `-floatingConstellation NO`).
 - `Screens/`:
-  - `Point/`: `PointView` (placeholder on `paper` until milestone 10), `WordHighlight`, and a DEBUG-only `SamplePage` of printed text whose highlights run the real lift.
+  - `Point/`: `PointView` (camera or still page, highlights, hint, denied prompt), `WordHighlights` + `WordHighlightStyle` (one button per recognised word at its mapped rect; eased between readings; hidden but kept under the sheet so the zoom can return to its word), DEBUG `StillFrame`.
   - `Lift/`: `WordSheet`, `LiftOverlay`.
   - `Search/`: `SearchView` (Recent via `@Query`, results as you type), `SearchBar`.
   - `Explore/`: `ExploreView` (history, top bar, pan, open node, `ConstellationStage`), `ConstellationLayout` (pure), `ConstellationScene` (pure: one frame of glide/dissolve + drift), `Drift`, `ConstellationNodeView`, `NodeWidth` (measures spine cards with UIFont versions of the node fonts, because the layout needs widths before views exist).
   - `Shared/`: `Backdrop`, `WordRow`, `CapsuleButtonStyle`, `GlassCircleButton` (exact 44/56pt glass circle; `.buttonStyle(.glass)` sizes to the symbol and ignores an outer frame).
-  - Later: `Saved/`, `Settings/` (plus `SourcesView`).
+  - `Saved/`: `SavedView` (newest first; rows open Explore full screen, zooming from the row; swipe left to Unsave; "Words you save appear here." when empty).
+  - Later: `Settings/` (plus `SourcesView`).
 - `Resources/`: `Etymology.sqlite`, `Localizable.xcstrings`.
 
 ### State and navigation
 
 - `OriorApp` creates `AppModel`, `EtymologyStore` and the `ModelContainer` once and injects them (the store via an `@Entry` environment value with a stable default).
-- **Navigation:** `NavigationStack(path:)` rooted at `PointView`, with `Route` = `.search`, and later `.saved`, `.settings`, `.sources`. Explore is a `fullScreenCover` from the word sheet (`.zoom` from the Explore button), so it isn't a route; Saved (milestone 9) will need its own way in. Pushed screens use native toolbar items, which get Liquid Glass automatically. Point hides the bar and places two `GlassCircleButton`s in the corners.
+- **Navigation:** `NavigationStack(path:)` rooted at `PointView`, with `Route` = `.search`, and later `.saved`, `.settings`, `.sources`. Explore is a `fullScreenCover` from whatever opens it (the word sheet, zooming from Explore; Saved, zooming from the row), so it isn't a route and closing it returns there. Pushed screens use native toolbar items, which get Liquid Glass automatically. Point hides the bar and places two `GlassCircleButton`s in the corners.
 - **Word sheet:** `.sheet(item:)` at the root with the default glass background (no `presentationBackground`); the sheet sets its own detent. Explore opens as a cover over it. Every sense viewed is recorded in Recent.
-- **SwiftData:** saved words use a CloudKit configuration, or `.none` when the iCloud toggle is off; the toggle applies on the next launch and its footer says so. Recents use a local-only configuration. CloudKit can't enforce `.unique`, so every attribute has a default and duplicates are removed on read by `key`.
-- **Camera lifecycle:** the capture session runs only while Point is visible. Recognition pauses while the sheet is up. On leaving Point, the last frame (downscaled `CGImage`) becomes `AppModel.frozenFrame` for the blurred backdrops.
+- **SwiftData:** both stores are local only for now (2026-09-27: no paid developer account yet, so no CloudKit). When there is one: add the iCloud (CloudKit, container `iCloud.com.lorenzozemp.Orior`) and Push capabilities plus the `remote-notification` background mode, and give the saved store `cloudKitDatabase: .automatic` behind the Settings toggle (milestone 16). **Sync will be off by default** (decided 2026-09-27); the toggle applies on the next launch and its footer says so. Recents use a local-only configuration. CloudKit can't enforce `.unique`, so every attribute has a default and duplicates are removed on read by `key`.
+- **Camera lifecycle:** the capture session runs only while Point is visible (nothing pushed, Explore not open, scene active); `PointView` drives it with `.task(id:)`. Recognition pauses while the sheet is up (milestone 11). Whenever the session stops, `FrameReceiver`'s latest frame becomes `AppModel.frozenFrame` for the blurred backdrops. In Simulator (no camera) debug builds show `StillFrame.page()`, read by Vision, and use it as the frozen frame. Camera prompt text: "Orior reads the words you point at to show where they came from. Images never leave your iPhone."
+- **Point hint:** a small glass pill at the top: "Point at any word." over the camera; "Tap a word" once words are highlighted.
 
 ### Camera → Vision → NaturalLanguage
 
@@ -301,7 +308,7 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
 
 A New York `Text` overlay is drawn at the word's screen rect. The sheet presents with `.navigationTransition(.zoom(sourceID:in:))` from a `matchedTransitionSource` at that rect (zoom works for sheets), and the overlay eases up and fades as the headword appears. `matchedGeometryEffect` does not cross the sheet boundary. The fallback is the plain zoom.
 
-Spike status (2026-09-27): built in `LiftOverlay` + `SamplePage`, driven from a fixed rect in Simulator. The overlay lives in the root's overlay, so it rises *beneath* the sheet's glass; the zoom hides the source word while the sheet is up. Needs a feel check on device.
+Spike status (2026-09-27): built in `LiftOverlay`; since milestone 11 it runs from real Vision highlight rects (the still page in Simulator). The overlay lives in the root's overlay, so it rises *beneath* the sheet's glass; the zoom hides the source word while the sheet is up. Needs a feel check on device.
 
 ### Explore constellation
 
@@ -309,14 +316,14 @@ Spike status (2026-09-27): built in `LiftOverlay` + `SamplePage`, driven from a 
 - **Nodes and lines:** nodes are `Button`s with VoiceOver labels (language, form, gloss) and the `Glow` modifier. Lines are drawn in one `Canvas` behind the nodes.
 - **Drift:** `TimelineView(.animation)` applies a small seeded sine offset. It's off with Reduce Motion or the Floating constellation setting off.
 - **Re-centre:** one `TimelineView` drives both drift and re-centre (0.7 s ease-out cubic): `ConstellationScene` interpolates node frames between the old and new layouts by term key, fades newcomers in and leavers out, and the `Canvas` lines follow the same frames. (`withAnimation` can't move `Canvas` lines, so nodes would have glided while lines jumped.) Reduce Motion cross-fades instead of gliding. The timeline pauses when nothing moves.
-- **History:** a stack in `ExploreView`; back walks it, then leaves. The top bar is a custom `GlassEffectContainer` (not toolbar items) so the back button can glide between corners (`matchedGeometryEffect` + `glassEffectID`).
+- **History:** a stack in `ExploreView`; back walks it, then leaves. The top bar is a custom `GlassEffectContainer` (not toolbar items) so the back icon can glide between corners (`matchedGeometryEffect`) and the glass morphs (`glassEffectID` "leading"/"trailing"). The trailing pair is one `HStack` with a single `.glassEffect(in: .capsule)`; `glassEffectUnion` combined with the matched geometry drew a single stray circle.
 - **Pan:** a `DragGesture` offsets the whole stage (`rest` + `drag`); release animates back with `.smooth`, clamping only the vertical rest to the content's bounds.
 - **Open node:** each node sits in a resting-size slot and the open card overlays it, anchored to the slot's outer edge (side nodes grow inward, spine nodes evenly), so drift never makes it jump; it holds still while open.
 - **Performance:** if the shadows are too costly on device, apply `drawingGroup()` to the node layer.
 
 ### Milestones (check in after each)
 
-**Status:** milestones 0–4 done on 2026-09-25 (app setup; full etymology database built, tested and bundled); milestone 5 done on 2026-09-26 (Swift data layer, fixture tests, all queries < 3 ms in Simulator); milestones 6, 6b (Simulator part) and 7–8 built on 2026-09-27 (Search + Recent + word sheet, lift spike, Explore with drift/re-centre/history; layout, scene and Recent unit tests; search → sheet → Explore UI tests). Pending: device check of the lift and constellation performance. Next: 9.
+**Status:** milestones 0–4 done on 2026-09-25 (app setup; full etymology database built, tested and bundled); milestone 5 done on 2026-09-26 (Swift data layer, fixture tests, all queries < 3 ms in Simulator); milestones 6, 6b (Simulator part) and 7–8 built on 2026-09-27 (Search + Recent + word sheet, lift spike, Explore with drift/re-centre/history; layout, scene and Recent unit tests; search → sheet → Explore UI tests); milestones 9–10 built the same day (Saved + bookmarks, stored locally — iCloud sync deferred until a paid developer account; camera preview, permission states, frozen frame). Milestone 11 built the same day (Vision highlights, tap to sheet; filter, mapping and recognizer tests; highlight-tap UI test). Pending on device: lift feel, constellation performance, camera + highlight accuracy. Next: 12.
 
 | # | Milestone |
 |---|---|
@@ -330,13 +337,14 @@ Spike status (2026-09-27): built in `LiftOverlay` + `SamplePage`, driven from a 
 | 6b | Lift-animation spike |
 | 7 | Explore static: layout, glows, lines, accessibility |
 | 8 | Explore motion: drift, re-centre, history, Reduce Motion |
-| 9 | Saved, bookmark, SwiftData/CloudKit sync |
+| 9 | Saved, bookmark, local SwiftData |
 | 10 | Camera preview, permission states, still-image source, frozen frame |
 | 11 | Vision word highlights, tap to sheet |
 | 12 | WordTracker auto-lift and suppression |
 | 13 | Real lift animation from camera coordinates |
 | 14 | Settings, Sources, Rate, Feedback, Appearance, Haptics |
 | 15 | Polish: Dynamic Type, VoiceOver, Instruments, icon, App Store prep |
+| 16 | iCloud sync of saved words (CloudKit), once there is a paid developer account; adds the Settings toggle row |
 
 ## Project setup
 

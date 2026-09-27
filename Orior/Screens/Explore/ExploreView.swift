@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// The constellation: a word's line of ancestors down the centre, with related
@@ -12,9 +13,12 @@ struct ExploreView: View {
     /// The word Explore opened on.
     let word: Term
 
+    @Environment(AppModel.self) private var model
     @Environment(\.etymologyStore) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.modelContext) private var modelContext
+    @Query private var saved: [SavedWord]
 
     /// Every word dived into, the current one last.
     @State private var history: [Term] = []
@@ -65,7 +69,9 @@ struct ExploreView: View {
         .safeAreaInset(edge: .top, spacing: 0) { topButtons }
         .background { Backdrop() }
         .sensoryFeedback(.impact(weight: .medium), trigger: history.count) { old, new in new > old }
+        .onDisappear { model.isExploring = false }
         .onAppear {
+            model.isExploring = true
             guard history.isEmpty else { return }
             history = [word]
             constellation = try? store.constellation(for: word)
@@ -81,31 +87,60 @@ struct ExploreView: View {
 
     // MARK: - Top bar
 
-    /// Layer one: back, top left. Deeper: X top left to leave, and back glides
-    /// to the top right to climb one layer. (Saving joins it in milestone 9.)
+    /// Layer one: back top left, save top right. Deeper: X top left to leave,
+    /// and back glides to the top right into one glass capsule with save.
     private var topButtons: some View {
         GlassEffectContainer(spacing: Space.s4) {
-            HStack {
+            HStack(spacing: 0) {
                 if isDeeper {
                     GlassCircleButton(title: "Close", systemImage: "xmark", role: .close,
-                                      glassID: "close", glassNamespace: topBar) { dismiss() }
+                                      glassID: "leading", glassNamespace: topBar) { dismiss() }
                 } else {
-                    backButton
+                    backIcon
+                        .glassEffect(.regular.interactive(), in: .circle)
+                        .glassEffectID("leading", in: topBar)
                 }
                 Spacer()
-                if isDeeper {
-                    backButton
+                // One piece of glass: a circle around save alone, growing into a
+                // capsule when back joins it.
+                HStack(spacing: 0) {
+                    if isDeeper { backIcon }
+                    saveIcon
                 }
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .glassEffectID("trailing", in: topBar)
             }
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
     }
 
-    private var backButton: some View {
-        GlassCircleButton(title: "Back", systemImage: "chevron.left",
-                          glassID: "back", glassNamespace: topBar, action: back)
+    private var backIcon: some View {
+        topIcon("Back", systemImage: "chevron.left", action: back)
             .matchedGeometryEffect(id: "back", in: topBar)
+    }
+
+    /// Saves the word at the centre of the constellation.
+    @ViewBuilder private var saveIcon: some View {
+        if let current = history.last {
+            let isSaved = saved.contains { $0.key == current.key }
+            topIcon(isSaved ? "Unsave word" : "Save word", systemImage: isSaved ? "bookmark.fill" : "bookmark") {
+                SavedWord.toggle(current, in: modelContext)
+            }
+            .sensoryFeedback(.selection, trigger: isSaved)
+        }
+    }
+
+    /// A 44pt icon button; the glass around it comes from its group.
+    private func topIcon(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .foregroundStyle(.ink)
+                .frame(width: ControlSize.navButton, height: ControlSize.navButton)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(title))
     }
 
     // MARK: - Moving about

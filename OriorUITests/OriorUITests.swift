@@ -75,6 +75,42 @@ final class OriorUITests: XCTestCase {
     }
 }
 
+extension OriorUITests {
+    /// Swipe a result to save it, find it in Saved, and open its constellation.
+    @MainActor
+    func testSavedWordsListAndOpenExplore() throws {
+        app.buttons["Search"].tap()
+        let field = app.textFields["Search any word"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("muscle")
+
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'muscle'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.swipeLeft()
+        app.buttons["Save"].tap()
+
+        app.buttons["Saved words"].tap()
+        let saved = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'muscle'")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        saved.tap()
+        XCTAssertTrue(app.buttons["Unsave word"].waitForExistence(timeout: 5), "Explore shows it's saved")
+    }
+}
+
+extension OriorUITests {
+    /// In Simulator, Vision reads a still printed page; tapping a highlighted
+    /// word lifts it into the sheet.
+    @MainActor
+    func testTappingAHighlightedWordOpensItsSheet() throws {
+        let salary = app.buttons["salary"]
+        XCTAssertTrue(salary.waitForExistence(timeout: 15), "Vision found and highlighted salary")
+        XCTAssertFalse(app.buttons["the"].exists, "function words aren't highlighted")
+        salary.tap()
+        XCTAssertTrue(app.buttons["Explore"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["salary"].exists)
+    }
+}
+
 private extension XCUIElement {
     func waitForSelection(timeout: TimeInterval) -> Bool {
         let predicate = NSPredicate(format: "isSelected == true")

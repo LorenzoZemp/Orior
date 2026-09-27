@@ -9,13 +9,8 @@ struct OriorApp: App {
     init() {
         // UI tests start from an empty, throwaway library each run.
         let inMemory = ProcessInfo.processInfo.arguments.contains("-OriorUITestMode")
-        let schema = Schema([RecentWord.self])
-        // Recents stay on this device; saved words get their own iCloud-synced
-        // configuration in milestone 9.
-        let recents = ModelConfiguration("Recents", schema: schema, isStoredInMemoryOnly: inMemory,
-                                         cloudKitDatabase: .none)
         do {
-            container = try ModelContainer(for: schema, configurations: recents)
+            container = try LibraryContainer.make(inMemory: inMemory)
         } catch {
             fatalError("Couldn't open the library: \(error)")
         }

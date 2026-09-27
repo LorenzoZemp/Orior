@@ -7,6 +7,7 @@ struct SearchView: View {
     @Environment(\.etymologyStore) private var store
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \RecentWord.lookedUpAt, order: .reverse) private var recents: [RecentWord]
+    @Query private var saved: [SavedWord]
 
     @State private var query = ""
     @State private var results: [Row] = []
@@ -52,6 +53,11 @@ struct SearchView: View {
         }
         .background { Backdrop() }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Saved words", systemImage: "bookmark") { model.path.append(.saved) }
+            }
+        }
         .onAppear { searchFocused = true }
         .onChange(of: query) { results = search(query) }
         .onChange(of: recents.map(\.key), initial: true) { _, keys in
@@ -60,11 +66,27 @@ struct SearchView: View {
     }
 
     private func rows(_ rows: [Row]) -> some View {
-        ForEach(rows) { row in
+        let savedKeys = Set(saved.map(\.key))
+        return ForEach(rows) { row in
+            let isSaved = savedKeys.contains(row.term.key)
             Button { open(row.term) } label: {
-                WordRow(form: row.term.form, origin: row.origin)
+                WordRow(form: row.term.form, origin: row.origin) {
+                    if isSaved {
+                        Image(systemName: "bookmark.fill")
+                            .font(.footnote)
+                            .foregroundStyle(.inkMuted)
+                            .accessibilityLabel("Saved")
+                    }
+                }
             }
             .buttonStyle(.plain)
+            // Left swipe only, and never red: on iOS a red swipe means Delete.
+            .swipeActions(edge: .trailing) {
+                Button(isSaved ? "Unsave" : "Save", systemImage: isSaved ? "bookmark.slash" : "bookmark.fill") {
+                    SavedWord.toggle(row.term, in: modelContext)
+                }
+                .tint(.verdigris)
+            }
             .listRowBackground(Color.clear)
             // The row pads itself vertically; List's own insets would double it.
             .listRowInsets(EdgeInsets(top: 0, leading: Space.s4 + 4, bottom: 0, trailing: Space.s4 + 4))

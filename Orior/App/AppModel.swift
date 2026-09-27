@@ -12,6 +12,8 @@ final class AppModel {
     /// The last camera frame, blurred behind Search and Explore. Nil until the
     /// camera exists (milestone 10); backdrops then fall back to plain paper.
     var frozenFrame: CGImage?
+    /// Explore is open full screen, covering Point (the camera pauses).
+    var isExploring = false
     /// A word lifting off the page, drawn over everything while the sheet rises.
     var lift: LiftEvent?
 

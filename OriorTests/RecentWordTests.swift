@@ -9,8 +9,7 @@ struct RecentWordTests {
     private let context: ModelContext
 
     init() throws {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-        context = ModelContext(try ModelContainer(for: RecentWord.self, configurations: configuration))
+        context = ModelContext(try LibraryContainer.make(inMemory: true))
     }
 
     private func recents() throws -> [RecentWord] {
