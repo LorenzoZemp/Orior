@@ -30,14 +30,31 @@ final class OriorUITests: XCTestCase {
         XCTAssertTrue(word.waitForExistence(timeout: 5))
         XCTAssertTrue(word.isSelected, "The word itself is the current node")
 
-        // Re-centre on Latin sāl, then back returns to salary before leaving.
+        // Touch and hold Latin sāl to dive a layer deeper: X appears, back moves right.
         let sal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Latin, sāl,'")).firstMatch
-        sal.tap()
+        sal.press(forDuration: 0.8)
         XCTAssertTrue(sal.waitForSelection(timeout: 3))
-        app.buttons["Back"].tap()
+        XCTAssertTrue(app.buttons["Close"].exists)
+
+        // Back climbs to salary; back again leaves Explore for the sheet.
+        app.buttons["Back"].firstMatch.tap()  // Search's own back sits underneath
         XCTAssertTrue(word.waitForSelection(timeout: 3))
-        app.buttons["Back"].tap()
-        XCTAssertTrue(app.buttons["Search"].waitForExistence(timeout: 5))
+        app.buttons["Back"].firstMatch.tap()  // Search's own back sits underneath
+        XCTAssertTrue(app.buttons["Explore"].waitForExistence(timeout: 5), "back on the word sheet")
+    }
+
+    @MainActor
+    func testSwipingSwitchesBetweenSenses() throws {
+        app.buttons["Search"].tap()
+        let field = app.textFields["Search any word"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("bank\n")
+
+        let first = app.buttons["Meaning 1 of 4"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertTrue(first.isSelected)
+        app.staticTexts["bank"].firstMatch.swipeLeft()
+        XCTAssertTrue(app.buttons["Meaning 2 of 4"].waitForSelection(timeout: 3))
     }
 
     @MainActor

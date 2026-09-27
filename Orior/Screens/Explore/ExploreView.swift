@@ -1,61 +1,74 @@
 import SwiftUI
 
 /// The constellation: a word's line of ancestors down the centre, with related
-/// words drifting beside them. Tapping a node re-centres on it; back walks
-/// those steps before leaving.
+/// words drifting beside them. Opens full screen over the word sheet.
+///
+/// - Tap a node to open it up and read its meaning; tap anywhere to close it.
+/// - Touch and hold a node to dive into its own constellation, a layer deeper.
+/// - Drag anywhere to move the constellation about; it springs back when let go.
+/// - Back (top left) leaves; once deeper, an X leaves and back moves top right
+///   to climb one layer.
 struct ExploreView: View {
-    let key: String
+    /// The word Explore opened on.
+    let word: Term
 
     @Environment(\.etymologyStore) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Every word re-centred on, the current one last.
+    /// Every word dived into, the current one last.
     @State private var history: [Term] = []
     @State private var constellation: Constellation?
     /// The constellation being left during a re-centre, and when it started.
     @State private var previous: Constellation?
     @State private var transitionStart: Date?
-    @State private var scrollPosition = ScrollPosition(edge: .top)
+    /// The node opened up to show its meaning, by term key.
+    @State private var expanded: String?
+    /// Where the constellation rests (vertical scroll for tall spines) and how
+    /// far the current drag has pulled it.
+    @State private var rest: CGSize = .zero
+    @State private var drag: CGSize = .zero
+    @Namespace private var topBar
 
     /// How long a re-centre takes: slow and weighty.
     static let transitionDuration: TimeInterval = 0.7
 
+    private var isDeeper: Bool { history.count > 1 }
+
     var body: some View {
         GeometryReader { proxy in
-            ScrollView {
-                if let constellation {
-                    let measure = NodeWidth(dynamicTypeSize: dynamicTypeSize)
-                    let layout = ConstellationLayout(constellation, width: proxy.size.width, spineWidth: measure.spine)
-                    ConstellationStage(
-                        layout: layout,
-                        previous: previous.map { ConstellationLayout($0, width: proxy.size.width, spineWidth: measure.spine) },
-                        transitionStart: transitionStart,
-                        onSelect: recentre
-                    )
-                    .padding(.vertical, Space.s6)
-                    .frame(minHeight: proxy.size.height)
-                } else {
-                    Text("Origin unknown")
-                        .oriorText(.body)
-                        .foregroundStyle(.inkMuted)
-                        .frame(maxWidth: .infinity, minHeight: proxy.size.height)
-                }
+            if let constellation {
+                let measure = NodeWidth(dynamicTypeSize: dynamicTypeSize)
+                let layout = ConstellationLayout(constellation, width: proxy.size.width, spineWidth: measure.spine)
+                let previousLayout = previous.map { ConstellationLayout($0, width: proxy.size.width, spineWidth: measure.spine) }
+                let height = max(layout.size.height, previousLayout?.size.height ?? 0)
+                ConstellationStage(
+                    layout: layout,
+                    previous: previousLayout,
+                    transitionStart: transitionStart,
+                    expanded: expanded,
+                    onTap: toggle,
+                    onHold: dive
+                )
+                .offset(x: rest.width + drag.width, y: Self.restingTop(content: height, viewport: proxy.size.height) + rest.height + drag.height)
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
+                .contentShape(.rect)
+                .onTapGesture { collapse() }
+                .gesture(pan(content: height, viewport: proxy.size.height))
+            } else {
+                Text("Origin unknown")
+                    .oriorText(.body)
+                    .foregroundStyle(.inkMuted)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .scrollPosition($scrollPosition)
         }
+        .safeAreaInset(edge: .top, spacing: 0) { topButtons }
         .background { Backdrop() }
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden()
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Back", systemImage: "chevron.left", action: back)
-            }
-        }
+        .sensoryFeedback(.impact(weight: .medium), trigger: history.count) { old, new in new > old }
         .onAppear {
-            guard history.isEmpty, let term = try? store.term(key: key) else { return }
-            history = [term]
-            constellation = try? store.constellation(for: term)
+            guard history.isEmpty else { return }
+            history = [word]
+            constellation = try? store.constellation(for: word)
         }
         .task(id: transitionStart) {
             // Drop the old layout once the re-centre has finished.
@@ -66,19 +79,90 @@ struct ExploreView: View {
         }
     }
 
-    private func recentre(on term: Term) {
+    // MARK: - Top bar
+
+    /// Layer one: back, top left. Deeper: X top left to leave, and back glides
+    /// to the top right to climb one layer. (Saving joins it in milestone 9.)
+    private var topButtons: some View {
+        GlassEffectContainer(spacing: Space.s4) {
+            HStack {
+                if isDeeper {
+                    GlassCircleButton(title: "Close", systemImage: "xmark", role: .close,
+                                      glassID: "close", glassNamespace: topBar) { dismiss() }
+                } else {
+                    backButton
+                }
+                Spacer()
+                if isDeeper {
+                    backButton
+                }
+            }
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.bottom, Space.s2)
+    }
+
+    private var backButton: some View {
+        GlassCircleButton(title: "Back", systemImage: "chevron.left",
+                          glassID: "back", glassNamespace: topBar, action: back)
+            .matchedGeometryEffect(id: "back", in: topBar)
+    }
+
+    // MARK: - Moving about
+
+    /// Short constellations sit centred; tall ones start at the top.
+    private static func restingTop(content: CGFloat, viewport: CGFloat) -> CGFloat {
+        max((viewport - content) / 2, Space.s6)
+    }
+
+    /// The lowest a tall constellation may be scrolled (0 when it fits).
+    private static func lowestRest(content: CGFloat, viewport: CGFloat) -> CGFloat {
+        min(0, viewport - content - 2 * Space.s6)
+    }
+
+    /// The constellation follows the finger in any direction. On release it
+    /// springs back into place, keeping any vertical scroll within bounds (with
+    /// a flick's momentum) so tall spines can still be read to the root.
+    private func pan(content: CGFloat, viewport: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 8)
+            .onChanged { drag = $0.translation }
+            .onEnded { value in
+                let flung = rest.height + value.predictedEndTranslation.height
+                let settled = min(max(flung, Self.lowestRest(content: content, viewport: viewport)), 0)
+                withAnimation(.smooth(duration: 0.55)) {
+                    rest = CGSize(width: 0, height: settled)
+                    drag = .zero
+                }
+            }
+    }
+
+    // MARK: - Nodes
+
+    private func toggle(_ key: String) {
+        withAnimation(.smooth(duration: 0.35)) {
+            expanded = expanded == key ? nil : key
+        }
+    }
+
+    private func collapse() {
+        guard expanded != nil else { return }
+        withAnimation(.smooth(duration: 0.35)) { expanded = nil }
+    }
+
+    /// Touch and hold: dive into this word's own constellation.
+    private func dive(into term: Term) {
         guard term.id != history.last?.id else { return }
-        history.append(term)
+        withAnimation(.smooth) { history.append(term) }
         show(term)
     }
 
-    /// Back steps through re-centred words first, then leaves Explore.
+    /// Back climbs a layer; on the first layer it leaves Explore.
     private func back() {
-        guard history.count > 1 else {
+        guard isDeeper else {
             dismiss()
             return
         }
-        history.removeLast()
+        withAnimation(.smooth) { _ = history.removeLast() }
         show(history[history.count - 1])
     }
 
@@ -87,7 +171,10 @@ struct ExploreView: View {
         previous = constellation
         constellation = next
         transitionStart = .now
-        withAnimation(.smooth) { scrollPosition.scrollTo(edge: .top) }
+        withAnimation(.smooth(duration: 0.5)) {
+            expanded = nil
+            rest = .zero
+        }
     }
 }
 
@@ -97,7 +184,9 @@ private struct ConstellationStage: View {
     let layout: ConstellationLayout
     let previous: ConstellationLayout?
     let transitionStart: Date?
-    let onSelect: (Term) -> Void
+    let expanded: String?
+    let onTap: (String) -> Void
+    let onHold: (Term) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SettingsKey.floatingConstellation) private var floating = true
@@ -115,32 +204,52 @@ private struct ConstellationStage: View {
                                       lineWidth: 1)
                     }
                 }
+                // Lines and the other nodes dim while one node is open.
+                .opacity(expanded == nil ? 1 : 0.3)
                 .accessibilityHidden(true)
                 ForEach(scene.nodes) { placed in
-                    Button { onSelect(placed.node.term) } label: {
-                        ConstellationNodeView(node: placed.node)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(placed.node.kind == .current ? .isSelected : [])
-                    .accessibilityHint(placed.node.kind == .current ? "" : String(localized: "Shows this word's history"))
-                    .position(x: placed.frame.midX, y: placed.frame.midY)
-                    .opacity(placed.opacity)
-                    .allowsHitTesting(placed.opacity > 0.5)
-                    .accessibilityHidden(placed.opacity < 0.5)
+                    let isOpen = placed.id == expanded
+                    // A slot the size of the resting node; an open node grows out
+                    // of it towards the middle of the screen.
+                    Color.clear
+                        .frame(width: placed.frame.width, height: placed.frame.height)
+                        .overlay(alignment: Self.growth(for: placed, in: layout.size.width)) {
+                            ConstellationNodeView(
+                                node: placed.node,
+                                isExpanded: isOpen,
+                                onTap: { onTap(placed.node.id) },
+                                onHold: { onHold(placed.node.term) }
+                            )
+                        }
+                        .position(x: placed.frame.midX, y: placed.frame.midY)
+                        .opacity(placed.opacity * (expanded == nil || isOpen ? 1 : 0.3))
+                        .zIndex(isOpen ? 1 : 0)
+                        .allowsHitTesting(placed.opacity > 0.5)
+                        .accessibilityHidden(placed.opacity < 0.5)
                 }
             }
             .frame(width: layout.size.width, height: height, alignment: .topLeading)
         }
     }
 
+    /// Side nodes grow inwards from their outer edge; spine nodes grow evenly.
+    private static func growth(for placed: ConstellationScene.PlacedNode, in width: CGFloat) -> Alignment {
+        if placed.frame.maxX < width / 2 { return .topLeading }
+        if placed.frame.minX > width / 2 { return .topTrailing }
+        return .top
+    }
+
     private func scene(at date: Date) -> ConstellationScene {
         let progress = transitionStart.map { date.timeIntervalSince($0) / ExploreView.transitionDuration } ?? 1
         let time = date.timeIntervalSinceReferenceDate
         let drifting = drifting
+        let expanded = expanded
         return ConstellationScene(from: transitionStart == nil ? nil : previous, to: layout,
                                   progress: progress, dissolve: reduceMotion) { key in
-            // Spine nodes barely move; satellites float a little more.
-            drifting ? Drift.offset(for: key, at: time, amplitude: layout.nodes.first { $0.id == key }?.kind == .satellite ? 4 : 2) : .zero
+            // Spine nodes barely move; satellites float a little more. An open
+            // node holds still so it's easy to read.
+            guard drifting, key != expanded else { return .zero }
+            return Drift.offset(for: key, at: time, amplitude: layout.nodes.first { $0.id == key }?.kind == .satellite ? 4 : 2)
         }
     }
 

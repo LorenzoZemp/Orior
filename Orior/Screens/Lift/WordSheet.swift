@@ -6,12 +6,22 @@ import SwiftUI
 struct WordSheet: View {
     let item: WordSheetItem
 
-    @Environment(AppModel.self) private var model
     @Environment(\.etymologyStore) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Which sense (homonym) is showing. Seeded once from the item; the sheet
     /// owns it afterwards.
     @State private var selected: Int
+    /// How far the headword has slid sideways: follows a swipe, then carries
+    /// the word off the edge when switching senses.
+    @State private var slide: CGFloat = 0
+    /// The detent in use, held so the sheet can't open at an unexpected height.
+    @State private var detent: PresentationDetent = .medium
+    /// The height of the word block, for sheets that fit their content.
+    @State private var fittedHeight: CGFloat = 320
+    /// The word being explored, shown full screen over this sheet.
+    @State private var exploring: Term?
+    @Namespace private var exploreNamespace
 
     init(item: WordSheetItem) {
         self.item = item
@@ -27,8 +37,11 @@ struct WordSheet: View {
         (try? store.hasAncestors(term.id)) ?? false
     }
 
-    /// The height of the word block, for sheets that fit their content.
-    @State private var fittedHeight: CGFloat = 320
+    /// Medium for everyone, except at accessibility text sizes, where the
+    /// larger text needs the full height.
+    private var standardDetent: PresentationDetent {
+        dynamicTypeSize.isAccessibilitySize ? .large : .medium
+    }
 
     var body: some View {
         // With something to explore, the sheet sits at the medium detent with
@@ -38,17 +51,27 @@ struct WordSheet: View {
                 Spacer(minLength: Space.s6)
                 wordBlock
                 Spacer(minLength: Space.s6)
-                Button("Explore") { if let term { model.explore(term) } }
+                Button("Explore") { exploring = term }
                     .buttonStyle(CapsuleButtonStyle())
+                    .matchedTransitionSource(id: "explore", in: exploreNamespace)
                     // Kept in place (hidden) for a sense without ancestors, so
                     // switching senses never moves the word.
                     .opacity(term.map(hasLineage) == true ? 1 : 0)
                     .disabled(term.map(hasLineage) != true)
             }
             .padding([.horizontal, .bottom], Space.s6)
+            .contentShape(.rect)
+            .gesture(senseSwipe)
             .overlay(alignment: .topLeading) { closeButton }
-            .presentationDetents([.medium])
+            .presentationDetents([standardDetent], selection: $detent)
+            .onChange(of: standardDetent, initial: true) { detent = standardDetent }
             .modifier(RecordsLookUp(term: term, selected: selected))
+            .fullScreenCover(item: $exploring) { term in
+                // Explore grows out of the Explore button; closing it reveals
+                // this sheet again.
+                ExploreView(word: term)
+                    .navigationTransition(.zoom(sourceID: "explore", in: exploreNamespace))
+            }
         } else {
             wordBlock
                 .padding(.horizontal, Space.s6)
@@ -56,6 +79,8 @@ struct WordSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fittedHeight = $0 }
                 .frame(maxHeight: .infinity)
+                .contentShape(.rect)
+                .gesture(senseSwipe)
                 .overlay(alignment: .topLeading) { closeButton }
                 .presentationDetents([.height(fittedHeight)])
                 .modifier(RecordsLookUp(term: term, selected: selected))
@@ -74,15 +99,19 @@ struct WordSheet: View {
                 Text(verbatim: term.sheetLabel)
                     .oriorText(.label)
                     .foregroundStyle(.inkMuted)
+                    .contentTransition(.opacity)
             }
             if item.senses.count > 1 {
-                HomonymPicker(count: item.senses.count, selected: $selected)
+                HomonymPicker(count: item.senses.count, selected: selected, onSelect: select)
             }
             Text(verbatim: term?.form ?? item.written)
                 .oriorText(.headword)
                 .foregroundStyle(.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+                // The headword slides with the swipe and fades as it nears the edge.
+                .offset(x: slide)
+                .opacity(1 - min(abs(slide) / Self.flyDistance, 1) * 0.9)
             Rectangle()
                 .fill(.hairline)
                 .frame(width: 32, height: 1)
@@ -100,6 +129,52 @@ struct WordSheet: View {
             }
         }
         .multilineTextAlignment(.center)
+    }
+
+    // MARK: - Switching senses
+
+    /// How far a headword travels to leave the sheet.
+    private static let flyDistance: CGFloat = 320
+
+    /// Swipe sideways to move between senses: left for the next, right for the
+    /// previous. With nowhere to go, the word resists and settles back.
+    private var senseSwipe: some Gesture {
+        DragGesture(minimumDistance: 12)
+            .onChanged { value in
+                guard item.senses.count > 1, abs(value.translation.width) > abs(value.translation.height) else { return }
+                let target = selected + (value.translation.width < 0 ? 1 : -1)
+                let resistance: CGFloat = item.senses.indices.contains(target) ? 1 : 0.25
+                slide = value.translation.width * resistance
+            }
+            .onEnded { value in
+                guard item.senses.count > 1 else { return }
+                let swipe = value.predictedEndTranslation.width
+                let target = selected + (swipe < 0 ? 1 : -1)
+                if abs(swipe) > 80, abs(value.translation.width) > abs(value.translation.height),
+                   item.senses.indices.contains(target) {
+                    select(target)
+                } else {
+                    withAnimation(.smooth(duration: 0.3)) { slide = 0 }
+                }
+            }
+    }
+
+    /// The current word flies off one side, the definitions cross-fade, and the
+    /// new word slides in from the other side.
+    private func select(_ index: Int) {
+        guard index != selected, item.senses.indices.contains(index) else { return }
+        let forward = index > selected
+        withAnimation(.easeIn(duration: 0.16)) {
+            slide = forward ? -Self.flyDistance : Self.flyDistance
+        } completion: {
+            var enter = Transaction()
+            enter.disablesAnimations = true
+            withTransaction(enter) { slide = forward ? Self.flyDistance : -Self.flyDistance }
+            withAnimation(.smooth(duration: 0.34)) {
+                selected = index
+                slide = 0
+            }
+        }
     }
 }
 
@@ -143,13 +218,14 @@ private struct Meaning: View {
 /// spelled alike: bank the river edge, bank the institution, …
 private struct HomonymPicker: View {
     let count: Int
-    @Binding var selected: Int
+    let selected: Int
+    let onSelect: (Int) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(0..<count, id: \.self) { index in
                 Button {
-                    selected = index
+                    onSelect(index)
                 } label: {
                     Text(verbatim: Self.superscript(index + 1))
                         .font(.system(.title, design: .serif, weight: .semibold))

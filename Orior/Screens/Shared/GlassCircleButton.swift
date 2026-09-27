@@ -8,6 +8,10 @@ struct GlassCircleButton: View {
     let systemImage: String
     var size: CGFloat = ControlSize.navButton
     var role: ButtonRole?
+    /// Lets the glass morph when the same button moves within a
+    /// `GlassEffectContainer` (Explore's back button).
+    var glassID: String?
+    var glassNamespace: Namespace.ID?
     let action: () -> Void
 
     var body: some View {
@@ -20,6 +24,20 @@ struct GlassCircleButton: View {
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .circle)
+        .modifier(GlassIdentity(id: glassID, namespace: glassNamespace))
         .accessibilityLabel(Text(title))
+    }
+}
+
+private struct GlassIdentity: ViewModifier {
+    let id: String?
+    let namespace: Namespace.ID?
+
+    func body(content: Content) -> some View {
+        if let id, let namespace {
+            content.glassEffectID(id, in: namespace)
+        } else {
+            content
+        }
     }
 }

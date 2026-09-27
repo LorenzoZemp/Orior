@@ -15,14 +15,13 @@ struct RootView: View {
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .search: SearchView()
-                    case .explore(let key): ExploreView(key: key)
                     }
                 }
         }
         .tint(.ink)
-        .sheet(item: $model.sheet, onDismiss: model.sheetDidDismiss) { item in
-            // The sheet picks its own detent: medium, or fitted when there's
-            // nothing to explore.
+        .sheet(item: $model.sheet) { item in
+            // The sheet picks its own detent: medium (large at accessibility
+            // text sizes), or fitted when there's nothing to explore.
             WordSheet(item: item)
                 .modifier(ZoomFromSource(sourceID: item.sourceID, namespace: liftNamespace))
         }

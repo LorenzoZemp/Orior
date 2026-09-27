@@ -46,9 +46,9 @@ Three core moments (**point, lift, explore**) plus search, saved and settings. E
 - The word is drawn in New York exactly over its position in the camera image, then animates up into a Liquid Glass sheet at the **medium detent** (`radius-lg`, concentric with the device). Slow ease-out, no bounce.
 - Sheet contents, centred, top to bottom: language and part of speech (`label`, `ink-muted`, e.g. "English · noun") → the word (`headword`) → a 32pt `hairline` rule → one-line definition (`body`, `ink-muted`) → full-width **Explore** capsule in `rubric`.
 - A word with no data shows "Origin unknown" in place of the definition and hides Explore. A word with a definition but no ancestors keeps its definition, adds a quiet "Origin unknown" (or "Origin uncertain") in `caption`, and hides Explore.
-- **Homonyms** (decided 2026-09-27): dictionary-style superscript numbers (¹ ² ³ ⁴) under the label line, the selected one in `ink`, the rest `inkMuted`; shown only when there are several.
+- **Homonyms** (decided 2026-09-27): dictionary-style superscript numbers (¹ ² ³ ⁴) under the label line, the selected one in `ink`, the rest `inkMuted`; shown only when there are several. Swiping sideways also switches: the headword follows the finger, flies off one side and the next slides in from the other, while the label and definition cross-fade (numbers use the same animation).
 - **Close:** a 44pt glass `xmark` button top-left (`role: .close`).
-- **Height:** the medium detent when any sense has something to explore, with the word block centred above Explore; otherwise the sheet fits its content (a `.height` detent). The definition slot is as tall as the longest sense, so switching senses never moves the word.
+- **Height:** always the medium detent (held with a detent selection binding; `.large` only at accessibility text sizes) when any sense has something to explore, with the word block centred above Explore; otherwise the sheet fits its content (a `.height` detent). The definition slot is as tall as the longest sense, so switching senses never moves the word.
 - The Explore capsule's text is `paper` (dark on dark-mode rubric as in the mockup, light on light-mode rubric for contrast).
 
 ### 3. Explore (constellation)
@@ -60,7 +60,9 @@ Three core moments (**point, lift, explore**) plus search, saved and settings. E
 - **Satellite line:** "via" + the language where the branch left the spine, shortened ("via Germanic", "via Greek", "via Vulgar Latin"); omitted when that's just the ancestor's own language or English.
 - The node's language uses the `label` face without uppercase, so "Proto-Indo-European" fits.
 - Keep visible words few. The drift stops with Reduce Motion on or the "Floating constellation" setting off.
-- Top bar (44pt glass buttons): back (`chevron.left`) top-left; **save word** top-right, a `bookmark` that toggles to `bookmark.fill` when the current word is saved (and back again to unsave). Accessibility label "Save word" / "Unsave word".
+- **Opens full screen over the word sheet**, zooming out of the Explore button; leaving Explore reveals the sheet again.
+- **Interaction** (decided 2026-09-27): tap a node to open it in place (280pt card: form, language, full meaning, "Touch and hold to explore"), dimming the rest; tap anywhere to close it. **Touch and hold** a node to dive into its own constellation (a layer deeper, with a haptic). Drag anywhere to move the constellation 1:1 in any direction; on release it springs back (tall spines keep their vertical scroll, within bounds, with a flick's momentum). No edge swipe-back (accepted).
+- Top bar (44pt glass buttons): on the first layer, back (`chevron.left`) top-left leaves Explore. Once deeper, an `xmark` top-left leaves Explore and the back arrow glides to a top-right glass group to climb one layer. **Save word** joins that top-right group, a `bookmark` that toggles to `bookmark.fill` when the current word is saved (and back again to unsave). Accessibility label "Save word" / "Unsave word".
 
 ### 4. Search
 - Same frozen, blurred backdrop. Back (`chevron.left`) top-left; `bookmark` top-right opens Saved (44pt glass buttons).
@@ -252,7 +254,7 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
 
 ### App structure (`Orior/`, synchronized groups)
 
-- `App/`: `OriorApp` (creates the `ModelContainer`; `-OriorUITestMode` makes it in-memory), `RootView` (stack + word sheet + lift overlay), `AppModel` (`@Observable`: navigation path, sheet item, lift event, frozen frame), `Route`.
+- `App/`: `OriorApp` (creates the `ModelContainer`; `-OriorUITestMode` makes it in-memory), `RootView` (stack + word sheet + lift overlay), `AppModel` (`@Observable`: navigation path, sheet item, lift event, frozen frame), `Route` (`.search` for now; Explore is a cover, not a route).
 - `Design/`: colour tokens are asset colour sets, used through Xcode's generated symbols (`Color.paper`, `.rubric`; no hand-written Palette file). `Typography` (`.oriorText(.headword)`: system text styles scaled with `Font.scaled(by:)` so Dynamic Type still works, plus `.lineHeight(.multiple(…))`), `Metrics` (`Space`, `Radius`, `ControlSize`), `Glow` (`.glow(.rubric)`: two stacked offset-free shadows), `DesignSpecimenView` (token check, previews only).
 - `Etymology/` (built in milestone 5, all `nonisolated` value types plus a `Sendable` store):
   - `EtymologyStore`: GRDB read-only `DatabaseQueue` over the bundled file; synchronous sub-millisecond queries (`search`, `headwords(folded:)`, `homonyms`, `term(key:)`, `spine`, `parts`, `constellation`, `originLine`). `.bundled` falls back to an empty in-memory store, so missing data reads "Origin unknown". Injected as `@Environment(\.etymologyStore)` (default `.bundled`).
@@ -270,7 +272,7 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
   - `Point/`: `PointView` (placeholder on `paper` until milestone 10), `WordHighlight`, and a DEBUG-only `SamplePage` of printed text whose highlights run the real lift.
   - `Lift/`: `WordSheet`, `LiftOverlay`.
   - `Search/`: `SearchView` (Recent via `@Query`, results as you type), `SearchBar`.
-  - `Explore/`: `ExploreView` (history, back, `ConstellationStage`), `ConstellationLayout` (pure), `ConstellationScene` (pure: one frame of glide/dissolve + drift), `Drift`, `ConstellationNodeView`, `NodeWidth` (measures spine cards with UIFont versions of the node fonts, because the layout needs widths before views exist).
+  - `Explore/`: `ExploreView` (history, top bar, pan, open node, `ConstellationStage`), `ConstellationLayout` (pure), `ConstellationScene` (pure: one frame of glide/dissolve + drift), `Drift`, `ConstellationNodeView`, `NodeWidth` (measures spine cards with UIFont versions of the node fonts, because the layout needs widths before views exist).
   - `Shared/`: `Backdrop`, `WordRow`, `CapsuleButtonStyle`, `GlassCircleButton` (exact 44/56pt glass circle; `.buttonStyle(.glass)` sizes to the symbol and ignores an outer frame).
   - Later: `Saved/`, `Settings/` (plus `SourcesView`).
 - `Resources/`: `Etymology.sqlite`, `Localizable.xcstrings`.
@@ -278,8 +280,8 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
 ### State and navigation
 
 - `OriorApp` creates `AppModel`, `EtymologyStore` and the `ModelContainer` once and injects them (the store via an `@Entry` environment value with a stable default).
-- **Navigation:** `NavigationStack(path:)` rooted at `PointView`, with `Route` = `.search`, `.saved`, `.settings`, `.sources`, `.explore(key)`. Pushed screens use native toolbar items, which get Liquid Glass automatically. Point hides the bar and places two `GlassCircleButton`s in the corners.
-- **Word sheet:** `.sheet(item:)` at the root with the default glass background (no `presentationBackground`); the sheet sets its own detent. Explore sets a pending route, dismisses, then pushes in `onDismiss`. Every sense viewed is recorded in Recent.
+- **Navigation:** `NavigationStack(path:)` rooted at `PointView`, with `Route` = `.search`, and later `.saved`, `.settings`, `.sources`. Explore is a `fullScreenCover` from the word sheet (`.zoom` from the Explore button), so it isn't a route; Saved (milestone 9) will need its own way in. Pushed screens use native toolbar items, which get Liquid Glass automatically. Point hides the bar and places two `GlassCircleButton`s in the corners.
+- **Word sheet:** `.sheet(item:)` at the root with the default glass background (no `presentationBackground`); the sheet sets its own detent. Explore opens as a cover over it. Every sense viewed is recorded in Recent.
 - **SwiftData:** saved words use a CloudKit configuration, or `.none` when the iCloud toggle is off; the toggle applies on the next launch and its footer says so. Recents use a local-only configuration. CloudKit can't enforce `.unique`, so every attribute has a default and duplicates are removed on read by `key`.
 - **Camera lifecycle:** the capture session runs only while Point is visible. Recognition pauses while the sheet is up. On leaving Point, the last frame (downscaled `CGImage`) becomes `AppModel.frozenFrame` for the blurred backdrops.
 
@@ -307,7 +309,9 @@ Spike status (2026-09-27): built in `LiftOverlay` + `SamplePage`, driven from a 
 - **Nodes and lines:** nodes are `Button`s with VoiceOver labels (language, form, gloss) and the `Glow` modifier. Lines are drawn in one `Canvas` behind the nodes.
 - **Drift:** `TimelineView(.animation)` applies a small seeded sine offset. It's off with Reduce Motion or the Floating constellation setting off.
 - **Re-centre:** one `TimelineView` drives both drift and re-centre (0.7 s ease-out cubic): `ConstellationScene` interpolates node frames between the old and new layouts by term key, fades newcomers in and leavers out, and the `Canvas` lines follow the same frames. (`withAnimation` can't move `Canvas` lines, so nodes would have glided while lines jumped.) Reduce Motion cross-fades instead of gliding. The timeline pauses when nothing moves.
-- **History:** a stack in `ExploreView`; the toolbar back button walks it, then leaves. Hiding the system back button disables the edge swipe (no SwiftUI API restores it).
+- **History:** a stack in `ExploreView`; back walks it, then leaves. The top bar is a custom `GlassEffectContainer` (not toolbar items) so the back button can glide between corners (`matchedGeometryEffect` + `glassEffectID`).
+- **Pan:** a `DragGesture` offsets the whole stage (`rest` + `drag`); release animates back with `.smooth`, clamping only the vertical rest to the content's bounds.
+- **Open node:** each node sits in a resting-size slot and the open card overlays it, anchored to the slot's outer edge (side nodes grow inward, spine nodes evenly), so drift never makes it jump; it holds still while open.
 - **Performance:** if the shadows are too costly on device, apply `drawingGroup()` to the node layer.
 
 ### Milestones (check in after each)
@@ -371,5 +375,5 @@ xcodebuild test -project Orior.xcodeproj -scheme Orior \
 ## Deferred decisions
 
 - **Explore button contrast in light mode:** resolved 2026-09-27 by setting the capsule text in `paper` (see Lift).
-- **Explore swipe-back:** the custom back button (needed to walk re-centre history) disables the edge swipe. Options: accept it, push each re-centre as a real route (native back + swipe, but a push instead of an in-place glide), or a small UIKit shim.
+- **Word sheet at full height (device only):** Lorenzo saw the sheet open at the large detent occasionally on device; not reproducible in Simulator. Guarded with a held detent selection (2026-09-27); confirm on device.
 - Design-system READMEs mention iOS 26; the target is iOS 27, so use iOS 27 APIs.
