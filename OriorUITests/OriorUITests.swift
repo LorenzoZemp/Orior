@@ -111,6 +111,35 @@ extension OriorUITests {
     }
 }
 
+extension OriorUITests {
+    /// Reading used to stop for good after visiting Search.
+    @MainActor
+    func testHighlightsReturnAfterVisitingSearch() throws {
+        XCTAssertTrue(app.buttons["salary"].waitForExistence(timeout: 15))
+        app.buttons["Search"].tap()
+        XCTAssertTrue(app.textFields["Search any word"].waitForExistence(timeout: 5))
+        app.buttons["Back"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["salary"].waitForExistence(timeout: 10), "reading resumed")
+    }
+
+    /// A single word held in view lifts itself; after closing the sheet it
+    /// stays put until it has left the frame.
+    @MainActor
+    func testASingleWordLiftsItselfOnce() throws {
+        app.terminate()
+        app.launchArguments = ["-OriorUITestMode", "-OriorStillText", "salary"]
+        app.launch()
+
+        let explore = app.buttons["Explore"]
+        XCTAssertTrue(explore.waitForExistence(timeout: 15), "lifted without a tap")
+        XCTAssertTrue(app.staticTexts["salary"].exists)
+
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["salary"].waitForExistence(timeout: 5))
+        XCTAssertFalse(explore.waitForExistence(timeout: 3), "suppressed while still in view")
+    }
+}
+
 private extension XCUIElement {
     func waitForSelection(timeout: TimeInterval) -> Bool {
         let predicate = NSPredicate(format: "isSelected == true")

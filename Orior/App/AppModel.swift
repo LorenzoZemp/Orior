@@ -14,8 +14,6 @@ final class AppModel {
     var frozenFrame: CGImage?
     /// Explore is open full screen, covering Point (the camera pauses).
     var isExploring = false
-    /// A word lifting off the page, drawn over everything while the sheet rises.
-    var lift: LiftEvent?
 
     /// Opens the word sheet on a word's senses (homonyms), main sense first.
     func show(_ senses: [Term], written: String, selected: Int = 0, sourceID: String? = nil) {
@@ -32,11 +30,4 @@ struct WordSheetItem: Identifiable {
     let selected: Int
     /// The on-screen word the sheet zooms out of (camera lifts only).
     let sourceID: String?
-}
-
-/// A word being lifted off the page: its text and where it sat on screen.
-struct LiftEvent: Identifiable {
-    let id = UUID()
-    let text: String
-    let frame: CGRect
 }

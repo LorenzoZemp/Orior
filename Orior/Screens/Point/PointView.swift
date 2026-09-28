@@ -2,9 +2,10 @@ import SwiftUI
 
 /// The launch screen: the live camera, with search and settings in the corners.
 ///
-/// Vision reads the page about seven times a second and every content word gets
-/// a highlight; tapping one lifts it into the word sheet. Reading pauses while
-/// the sheet is up.
+/// Orior locks on to the content words on the page (`WordReader`) and marks
+/// each with a highlight; tapping one lifts it into the word sheet. A single
+/// word held steady for half a second lifts itself. Reading pauses while the
+/// sheet is up.
 ///
 /// The camera runs only while Point is on screen (nothing pushed, Explore not
 /// open, app active). Whenever it stops, its last frame becomes the frozen,
@@ -17,27 +18,35 @@ struct PointView: View {
     @Environment(\.etymologyStore) private var store
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+    @AppStorage(SettingsKey.liftAutomatically) private var liftAutomatically = true
+    @AppStorage(SettingsKey.haptics) private var haptics = true
     @State private var access = CameraAccess.current
     @State private var camera = CameraSession()
-    /// The latest words read, from the camera or the still page.
-    @State private var recognized: RecognizedFrame?
+    @State private var mapper = PreviewMapper()
+    /// The latest locked-on words.
+    @State private var snapshot: ReaderSnapshot?
+    @State private var screenSize: CGSize = .zero
+    /// Counts lifts, to play the haptic.
+    @State private var lifts = 0
     #if DEBUG
     @State private var still: CGImage?
     #endif
 
-    private var cameraShouldRun: Bool {
-        access == .granted && model.path.isEmpty && !model.isExploring && scenePhase == .active
+    private var reader: WordReader { camera.reader }
+    private var isOnScreen: Bool { model.path.isEmpty && !model.isExploring && scenePhase == .active }
+    private var cameraShouldRun: Bool { access == .granted && isOnScreen }
+    /// Reading runs while the page is visible and the sheet is closed.
+    private var isReading: Bool {
+        (access == .granted || access == .unavailable) && isOnScreen && model.sheet == nil
     }
-
-    private var isReading: Bool { cameraShouldRun && model.sheet == nil }
-    private var hasWords: Bool { !(recognized?.words.isEmpty ?? true) }
+    private var hasWords: Bool { !(snapshot?.words.isEmpty ?? true) }
 
     var body: some View {
         ZStack {
             Color.paper.ignoresSafeArea()
             switch access {
             case .granted:
-                CameraPreview(session: camera.captureSession)
+                CameraPreview(session: camera.captureSession, mapper: mapper)
                     .ignoresSafeArea()
                     .accessibilityHidden(true)
             case .denied:
@@ -54,30 +63,39 @@ struct PointView: View {
                 }
                 #endif
             }
-            if let recognized {
-                WordHighlights(frame: recognized, liftNamespace: liftNamespace, onTap: lift)
+            if let snapshot {
+                WordHighlights(words: snapshot.words, screenSize: screenSize, shape: screenShape,
+                               liftNamespace: liftNamespace, onTap: lift)
+                    .ignoresSafeArea()
                     // Kept (hidden) under the sheet so it can zoom back into its word.
                     .opacity(model.sheet == nil ? 1 : 0)
             }
         }
+        // The highlights map onto the whole screen, like the preview.
+        .background {
+            Color.clear
+                .ignoresSafeArea()
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { screenSize = $0 }
+        }
         .overlay(alignment: .bottom) { cornerButtons }
         .overlay(alignment: .top) { hint }
         .toolbarVisibility(.hidden, for: .navigationBar)
+        .sensoryFeedback(trigger: lifts) { _, _ in haptics ? .impact(weight: .light) : nil }
         .task {
             if access == .undetermined { access = await CameraAccess.request() }
             #if DEBUG
-            if access == .unavailable, let page = StillFrame.page() {
+            if access == .unavailable, still == nil, let page = StillFrame.page() {
                 still = page
-                model.frozenFrame = page
-                let words = await TextRecognizer().recognize(page)
-                recognized = RecognizedFrame(words: words, imageSize: CGSize(width: page.width, height: page.height))
+                model.frozenFrame = FrozenFrame.make(from: page)
             }
             #endif
         }
         .task {
-            // One listener for the whole life of Point.
-            for await frame in camera.recognizedFrames {
-                recognized = frame
+            // A fresh stream each time Point appears: covering Point cancels
+            // this task, which ends the stream it was reading.
+            for await update in reader.updates() {
+                snapshot = update
+                if let word = update.lift, model.sheet == nil { lift(word) }
             }
         }
         .task(id: cameraShouldRun) {
@@ -89,24 +107,50 @@ struct PointView: View {
                 await camera.stop()
             }
         }
-        .onChange(of: isReading, initial: true) {
-            camera.setRecognizing(isReading)
-            // Coming back to the page: drop marks left from before.
-            if isReading, access == .granted { recognized = nil }
-        }
+        #if DEBUG
+        .task(id: isReading && access == .unavailable) { await readStillPage() }
+        #endif
+        .onChange(of: isReading, initial: true) { reader.setActive(isReading) }
+        .onChange(of: liftAutomatically, initial: true) { reader.setAutoLift(liftAutomatically) }
         .onChange(of: scenePhase) {
             // They may have changed camera access in Settings.
             if scenePhase == .active { access = CameraAccess.current }
         }
     }
 
-    /// Lifts a tapped word into the sheet: the overlay rises from the word
-    /// while the sheet zooms out of its highlight.
-    private func lift(_ word: RecognizedWord, from frame: CGRect, sourceID: String) {
+    /// Opens a word in the sheet, which zooms out of its highlight.
+    private func lift(_ word: TrackedWord) {
+        // Don't lift it again by itself once the sheet closes.
+        reader.suppress(word.fold)
         let senses = WordLookup(store: store).headwords(for: word.text)
-        model.lift = LiftEvent(text: word.text, frame: frame)
-        model.show(senses, written: word.text, sourceID: sourceID)
+        model.show(senses, written: word.text, sourceID: WordHighlights.sourceID(for: word))
+        lifts += 1
     }
+
+    /// Where a word sits on screen: each corner as the camera preview draws
+    /// it, or on the aspect-filled still page in Simulator.
+    private func screenShape(for word: TrackedWord) -> ScreenWord {
+        let imageSize = snapshot?.imageSize ?? .zero
+        let corners = word.quad.corners.map { point -> CGPoint in
+            if access == .granted, let mapped = mapper.viewPoint(for: point) { return mapped }
+            return PreviewMapping.viewPoint(for: point, imageSize: imageSize, in: screenSize)
+        }
+        return ScreenWord(topLeft: corners[0], topRight: corners[1], bottomRight: corners[2], bottomLeft: corners[3])
+    }
+
+    #if DEBUG
+    /// Simulator: read the still page once, then keep handing that reading to
+    /// the tracker as the camera would.
+    private func readStillPage() async {
+        guard isReading, access == .unavailable, let page = still ?? StillFrame.page() else { return }
+        let words = await TextRecognizer().recognize(page)
+        let size = CGSize(width: page.width, height: page.height)
+        while !Task.isCancelled {
+            reader.ingest(words, imageSize: size)
+            try? await Task.sleep(for: .seconds(0.3))
+        }
+    }
+    #endif
 
     /// A small glass pill at the top: "Point at any word." until words are
     /// found, then "Tap a word".

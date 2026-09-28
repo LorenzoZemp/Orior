@@ -1,37 +1,41 @@
 import SwiftUI
 
-/// Tappable marks over the content words Vision read, placed exactly over
-/// each printed word on the aspect-filled preview.
+/// Tappable marks over the words Orior has locked on to, placed and tilted
+/// exactly over each printed word. Each keeps its identity while its word
+/// stays in view, so it glides (and turns) with the page.
 struct WordHighlights: View {
-    let frame: RecognizedFrame
+    let words: [TrackedWord]
+    let screenSize: CGSize
+    /// Where a word sits on screen, tilted as printed (from the preview layer,
+    /// or the still page).
+    let shape: (TrackedWord) -> ScreenWord
     let liftNamespace: Namespace.ID
-    /// The word tapped, and where it sits on screen (global coordinates).
-    let onTap: (RecognizedWord, CGRect, String) -> Void
+    let onTap: (TrackedWord) -> Void
 
     var body: some View {
-        GeometryReader { proxy in
-            let origin = proxy.frame(in: .global).origin
-            ForEach(Array(frame.words.enumerated()), id: \.offset) { index, word in
-                let rect = PreviewMapping.viewRect(for: word.box, imageSize: frame.imageSize, in: proxy.size)
-                    .insetBy(dx: -4, dy: -2)
-                let sourceID = "\(word.text)#\(index)"
-                Button {
-                    onTap(word, rect.offsetBy(dx: origin.x, dy: origin.y), sourceID)
-                } label: {
-                    Color.clear.frame(width: rect.width, height: rect.height)
+        ZStack(alignment: .topLeading) {
+            ForEach(words) { word in
+                let shape = shape(word)
+                Button { onTap(word) } label: {
+                    Color.clear.frame(width: shape.size.width + 8, height: shape.size.height + 4)
                 }
                 .buttonStyle(WordHighlightStyle())
-                .matchedTransitionSource(id: sourceID, in: liftNamespace)
-                .position(x: rect.midX, y: rect.midY)
+                // Turned to lie along the printed line.
+                .rotationEffect(.radians(shape.angle))
+                .matchedTransitionSource(id: Self.sourceID(for: word), in: liftNamespace)
+                .position(shape.center)
+                .transition(.opacity)
                 .accessibilityLabel(Text(verbatim: word.text))
                 .accessibilityHint("Shows where it came from")
             }
         }
-        .ignoresSafeArea()
-        // Vision reports about seven times a second; ease between readings so
-        // the marks glide with the page instead of jumping.
-        .animation(.linear(duration: 0.14), value: frame.words)
+        .frame(width: screenSize.width, height: screenSize.height, alignment: .topLeading)
+        // Updates arrive about 15 times a second; ease between them.
+        .animation(.linear(duration: 0.08), value: words)
     }
+
+    /// The zoom source the sheet grows out of for this word.
+    static func sourceID(for word: TrackedWord) -> String { "word-\(word.id)" }
 }
 
 /// The mark on a recognised word. It sits on real printed paper, so it always

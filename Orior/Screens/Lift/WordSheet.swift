@@ -75,7 +75,9 @@ struct WordSheet: View {
         } else {
             wordBlock
                 .padding(.horizontal, Space.s6)
-                .padding(.vertical, Space.s10)
+                // Clear of the close button above, balanced below.
+                .padding(.top, Space.s4 + ControlSize.navButton + Space.s2)
+                .padding(.bottom, Space.s10)
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fittedHeight = $0 }
                 .frame(maxHeight: .infinity)

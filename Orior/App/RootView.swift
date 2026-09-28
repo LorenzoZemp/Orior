@@ -26,11 +26,6 @@ struct RootView: View {
             WordSheet(item: item)
                 .modifier(ZoomFromSource(sourceID: item.sourceID, namespace: liftNamespace))
         }
-        .overlay {
-            if let lift = model.lift {
-                LiftOverlay(event: lift)
-            }
-        }
     }
 }
 

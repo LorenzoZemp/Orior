@@ -1,5 +1,4 @@
 @preconcurrency import AVFoundation
-import CoreImage
 import Synchronization
 
 /// Owns the camera: the capture session, its input and the video output.
@@ -25,12 +24,8 @@ actor CameraSession {
     /// The most recent frame, small and upright, for the frozen backdrop.
     nonisolated var latestFrame: CGImage? { frames.latest }
 
-    /// Words read from the camera, about seven times a second while
-    /// recognition is on. One consumer only (Point).
-    nonisolated var recognizedFrames: AsyncStream<RecognizedFrame> { frames.recognized }
-
-    /// Pause reading while the word sheet is up; the preview keeps running.
-    nonisolated func setRecognizing(_ on: Bool) { frames.setRecognizing(on) }
+    /// The locked-on words, fed by camera frames while reading is active.
+    nonisolated var reader: WordReader { frames.reader }
 
     func start() {
         if !isConfigured { configure() }
@@ -74,74 +69,74 @@ actor CameraSession {
     }
 }
 
-/// Receives camera frames on the frames queue. It keeps a small copy twice a
-/// second for the frozen backdrop, and, while recognition is on, hands about
-/// seven frames a second to Vision, one at a time (late frames are dropped).
-/// Sample buffers are never stored, which would starve the camera's buffer pool;
-/// a pixel buffer is held only while Vision reads it.
+/// Receives camera frames on the frames queue and feeds the `WordReader`:
+/// - about 15 times a second, measures camera motion so locked words follow
+///   the page;
+/// - about 3 times a second, reads the text again with Vision to find new
+///   words and correct the boxes;
+/// - twice a second, keeps a small blurred copy for the frozen backdrop.
+/// Each kind of work has at most one frame in flight; late frames are dropped.
+/// Sample buffers are never stored (that starves the camera's buffer pool); a
+/// pixel buffer is only lent to one Vision call at a time.
 nonisolated final class FrameReceiver: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Sendable {
     private struct State {
         var image: CGImage?
         var imageTime = Date.distantPast
-        var recognizing = false
         var reading = false
         var readTime = Date.distantPast
+        var measuring = false
+        var measureTime = Date.distantPast
     }
 
+    let reader = WordReader()
     private let state = Mutex(State())
-    private let context = CIContext()
     private let recognizer = TextRecognizer()
-    private let continuation: AsyncStream<RecognizedFrame>.Continuation
-    let recognized: AsyncStream<RecognizedFrame>
-    /// Long side of the backdrop copy; it's blurred heavily, so small is fine.
-    private let backdropSize: CGFloat = 640
-    private let readInterval: TimeInterval = 1.0 / 7
-
-    override init() {
-        (recognized, continuation) = AsyncStream.makeStream(bufferingPolicy: .bufferingNewest(1))
-        super.init()
-    }
+    private let motion = CameraMotion()
+    private let readInterval: TimeInterval = 0.3
+    private let measureInterval: TimeInterval = 1.0 / 15
 
     var latest: CGImage? { state.withLock { $0.image } }
-
-    func setRecognizing(_ on: Bool) {
-        state.withLock { $0.recognizing = on }
-    }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
                        from connection: AVCaptureConnection) {
         guard let pixels = sampleBuffer.imageBuffer else { return }
         let now = Date.now
-        let (wantsBackdrop, wantsReading) = state.withLock { state in
+        let active = reader.isActive
+        let (backdrop, read, measure) = state.withLock { state in
             let backdrop = now.timeIntervalSince(state.imageTime) >= 0.5
-            let read = state.recognizing && !state.reading && now.timeIntervalSince(state.readTime) >= readInterval
+            let read = active && !state.reading && now.timeIntervalSince(state.readTime) >= readInterval
+            let measure = active && !state.measuring && now.timeIntervalSince(state.measureTime) >= measureInterval
             if backdrop { state.imageTime = now }
             if read { state.reading = true; state.readTime = now }
-            return (backdrop, read)
+            if measure { state.measuring = true; state.measureTime = now }
+            return (backdrop, read, measure)
         }
-        if wantsBackdrop { keepBackdrop(pixels) }
-        if wantsReading { read(pixels) }
+        if backdrop, let copy = FrozenFrame.make(from: pixels) {
+            state.withLock { $0.image = copy }
+        }
+        if measure { self.measure(pixels) }
+        if read { self.read(pixels) }
     }
 
-    private func keepBackdrop(_ pixels: CVPixelBuffer) {
-        let image = CIImage(cvPixelBuffer: pixels)
-        let scale = backdropSize / max(image.extent.width, image.extent.height)
-        let small = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
-        guard let copy = context.createCGImage(small, from: small.extent) else { return }
-        state.withLock { $0.image = copy }
+    private func measure(_ pixels: CVPixelBuffer) {
+        // The pixel buffer is only borrowed for this one measurement.
+        nonisolated(unsafe) let borrowed = pixels
+        Task {
+            if let offset = await motion.offset(in: borrowed) {
+                reader.shift(by: offset)
+            }
+            state.withLock { $0.measuring = false }
+        }
     }
 
     private func read(_ pixels: CVPixelBuffer) {
         let size = CGSize(width: CVPixelBufferGetWidth(pixels), height: CVPixelBufferGetHeight(pixels))
-        // The pixel buffer is only borrowed for this one read.
+        let mark = reader.mark()
         nonisolated(unsafe) let borrowed = pixels
         Task {
             let words = await recognizer.recognize(borrowed)
-            let stillOn = state.withLock { state in
-                state.reading = false
-                return state.recognizing
-            }
-            if stillOn { continuation.yield(RecognizedFrame(words: words, imageSize: size)) }
+            reader.ingest(words, imageSize: size, since: mark)
+            state.withLock { $0.reading = false }
         }
     }
 }

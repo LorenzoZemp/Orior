@@ -6,4 +6,8 @@
 enum SettingsKey {
     /// Constellation nodes drift gently (default on). Reduce Motion also stops it.
     static let floatingConstellation = "floatingConstellation"
+    /// A single word held steady lifts itself into the sheet (default on).
+    static let liftAutomatically = "liftAutomatically"
+    /// A light tap when a word lifts (default on).
+    static let haptics = "haptics"
 }

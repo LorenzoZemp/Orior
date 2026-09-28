@@ -58,7 +58,12 @@ struct SearchView: View {
                 Button("Saved words", systemImage: "bookmark") { model.path.append(.saved) }
             }
         }
-        .onAppear { searchFocused = true }
+        .task {
+            // Raise the keyboard once the push has finished: animating both at
+            // once made the slide stutter.
+            try? await Task.sleep(for: .seconds(0.45))
+            searchFocused = true
+        }
         .onChange(of: query) { results = search(query) }
         .onChange(of: recents.map(\.key), initial: true) { _, keys in
             recentRows = keys.compactMap { key in (try? store.term(key: key)).flatMap(row) }

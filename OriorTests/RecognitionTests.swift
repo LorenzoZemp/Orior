@@ -48,3 +48,40 @@ struct TextRecognizerTests {
         #expect(salary.box.width > 0.05 && salary.box.height > 0.01)
     }
 }
+
+/// Only words Orior can say something about get a highlight.
+struct WordVocabularyTests {
+    @Test func knowsRealWordsAndIgnoresMisreads() {
+        let vocabulary = WordVocabulary(store: Fixture.store)
+        #expect(vocabulary.knows("salary"))
+        #expect(vocabulary.knows("Salaries"))
+        #expect(!vocabulary.knows("tresure"))
+    }
+}
+
+/// The preview layer wants points in the sensor's unrotated landscape space.
+struct PreviewMapperTests {
+    @Test func portraitPointsTurnIntoSensorSpace() {
+        // Portrait top-left is the sensor's bottom-left; top-right its top-left.
+        #expect(PreviewMapper.sensorPoint(for: CGPoint(x: 0, y: 0)) == CGPoint(x: 0, y: 1))
+        #expect(PreviewMapper.sensorPoint(for: CGPoint(x: 1, y: 0)) == CGPoint(x: 0, y: 0))
+        #expect(PreviewMapper.sensorPoint(for: CGPoint(x: 1, y: 1)) == CGPoint(x: 1, y: 0))
+    }
+}
+
+/// A tilted word keeps a snug, tilted outline instead of a big upright box.
+struct ScreenWordTests {
+    @Test func tiltedCornersGiveTheWordsOwnSizeAndAngle() {
+        // A 100×20 word turned 30° clockwise about (200, 300).
+        let angle = Double.pi / 6
+        func corner(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: 200 + x * cos(angle) - y * sin(angle), y: 300 + x * sin(angle) + y * cos(angle))
+        }
+        let word = ScreenWord(topLeft: corner(-50, -10), topRight: corner(50, -10),
+                              bottomRight: corner(50, 10), bottomLeft: corner(-50, 10))
+
+        #expect(abs(word.center.x - 200) < 1e-6 && abs(word.center.y - 300) < 1e-6)
+        #expect(abs(word.size.width - 100) < 1e-6 && abs(word.size.height - 20) < 1e-6)
+        #expect(abs(word.angle - angle) < 1e-9)
+    }
+}
