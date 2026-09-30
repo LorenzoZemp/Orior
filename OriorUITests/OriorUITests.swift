@@ -147,3 +147,51 @@ private extension XCUIElement {
         return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 }
+
+extension OriorUITests {
+    /// Settings' one destructive action really empties Recent, and can't be
+    /// offered again when there's nothing left to clear.
+    @MainActor
+    func testClearingRecentSearchesFromSettings() throws {
+        app.buttons["Search"].tap()
+        let field = app.textFields["Search any word"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("muscle\n")
+        XCTAssertTrue(app.buttons["Explore"].waitForExistence(timeout: 5), "sheet opened")
+        app.buttons["Close"].tap()
+        app.buttons["Back"].firstMatch.tap()
+
+        app.buttons["Settings"].tap()
+        let clear = app.buttons["Clear recent searches"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        clear.tap()
+        let confirm = app.buttons["Clear"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3), "asks before clearing")
+        confirm.tap()
+        // SwiftData updates the @Query a moment later, so wait for the change.
+        let disabled = expectation(for: NSPredicate(format: "isEnabled == false"), evaluatedWith: clear)
+        wait(for: [disabled], timeout: 3)
+
+        app.buttons["Back"].firstMatch.tap()
+        app.buttons["Search"].tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        let header = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'recent'")).firstMatch
+        XCTAssertFalse(header.waitForExistence(timeout: 2), "Recent is empty")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'muscle'")).firstMatch.exists)
+    }
+
+    /// The licence requires the credit to be reachable, and the dump date proves
+    /// the page reads the bundled database.
+    @MainActor
+    func testSourcesAndCreditsCreditsWiktionary() throws {
+        app.buttons["Settings"].tap()
+        let sources = app.buttons["Sources and credits"]
+        XCTAssertTrue(sources.waitForExistence(timeout: 5))
+        sources.tap()
+        let credit = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Wiktionary'")).firstMatch
+        XCTAssertTrue(credit.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Wiktionary dump of'")).firstMatch.exists)
+        // wordfreq's licence asks that its SUBTLEX and OpenSubtitles sources are credited too.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'SUBTLEX' AND label CONTAINS 'OpenSubtitles'")).firstMatch.exists)
+    }
+}

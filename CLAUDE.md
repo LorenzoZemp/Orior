@@ -187,7 +187,7 @@ Challenge any of these if a real problem turns up.
 - **Explore:** opens full screen from the sheet (the sheet dismisses, Explore is pushed). Tapping a node re-centres the constellation in place, and back walks that history first.
 - **No frozen frame** (camera denied or not yet captured): backdrops fall back to plain `paper`.
 - **Camera denied:** a calm prompt on `paper` ("Orior needs the camera to read words.") with an Open Settings button; the search and settings buttons stay in the corners.
-- **Send feedback:** a `mailto:` link to an address constant (TBD) with app and iOS versions filled in. **Rate Orior** opens the App Store write-review URL (app ID at release).
+- **Send feedback:** a `mailto:` link to an address in `AppLinks` (placeholder until release) with app and iOS versions filled in. **Rate Orior** opens the App Store write-review URL (placeholder app ID until release).
 - **Localisation:** English UI only for v1, all copy in a String Catalog.
 - **Size budget:** originally ~60 MB. With multi-word entries trimmed, the full database is ~111 MB installed (~45 MB compressed download). On 2026-09-25 Lorenzo chose **no further cuts**: every single-word headword ships (525k).
 - **Licensing:** Wiktionary text is CC BY-SA 4.0 (and GFDL). The built database is an adaptation, so it ships under CC BY-SA 4.0 with attribution in Sources and credits; app code is unaffected. Keep the pipeline and its output separable from the app.
@@ -255,7 +255,7 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
 ### App structure (`Orior/`, synchronized groups)
 
 - `App/`: `OriorApp` (creates the `ModelContainer`; `-OriorUITestMode` makes it in-memory), `RootView` (stack + word sheet), `AppModel` (`@Observable`: navigation path, sheet item, frozen frame, `isExploring` so the camera pauses under Explore), `Route` (`.search`, `.saved`; Explore is a cover, not a route).
-- `Design/`: colour tokens are asset colour sets, used through Xcode's generated symbols (`Color.paper`, `.rubric`; no hand-written Palette file). `Typography` (`.oriorText(.headword)`: system text styles scaled with `Font.scaled(by:)` so Dynamic Type still works, plus `.lineHeight(.multiple(…))`), `Metrics` (`Space`, `Radius`, `ControlSize`), `Glow` (`.glow(.rubric)`: two stacked offset-free shadows), `DesignSpecimenView` (token check, previews only).
+- `Design/`: colour tokens are asset colour sets, used through Xcode's generated symbols (`Color.paper`, `.rubric`; no hand-written Palette file). `Typography` (`.oriorText(.headword)`: system text styles scaled with `Font.scaled(by:)` so Dynamic Type still works, plus `.lineHeight(.multiple(…))`), `Metrics` (`Space`, `Radius`, `ControlSize`), `Glow` (`.glow(.rubric)`: two stacked offset-free shadows), `Haptics` (`.hapticFeedback`: `sensoryFeedback` that stays silent when the Haptics setting is off; every haptic uses it), `DesignSpecimenView` (token check, previews only).
 - `Etymology/` (built in milestone 5, all `nonisolated` value types plus a `Sendable` store):
   - `EtymologyStore`: GRDB read-only `DatabaseQueue` over the bundled file; synchronous sub-millisecond queries (`search`, `headwords(folded:)`, `homonyms`, `term(key:)`, `spine`, `parts`, `constellation`, `originLine`). `.bundled` falls back to an empty in-memory store, so missing data reads "Origin unknown". Injected as `@Environment(\.etymologyStore)` (default `.bundled`).
   - `Term` + `TermFlags`, `Constellation` + `Satellite`, `OriginLine` + `OriginFormatter` ("from Latin, a muscle", "from awe + -some", "Origin uncertain").
@@ -273,10 +273,7 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
   - No `FrameSource` protocol: in Simulator (and the recognizer test) a rendered `StillFrame.page()` is read by the same `TextRecognizer` and fed to the `WordReader` every 0.3 s like camera readings. DEBUG `-OriorStillText salary` prints a single word, which is how auto-lift is UI-tested; `-OriorStillAngle 30` turns the page to check tilted highlights.
   - `CameraAccess`: `.undetermined` (asked on first appear) / `.granted` / `.denied` / `.unavailable` (Simulator). DEBUG: `-OriorCameraAccess denied` forces the denied prompt for screenshots.
   - `CameraPreview` is a `UIViewRepresentable` hosting `AVCaptureVideoPreviewLayer`, because SwiftUI has no camera view.
-  - `TextRecognizer` uses Vision `RecognizeTextRequest`.
-  - `WordTracker` is a pure state machine.
-  - `FrameSource` is a protocol, with a debug still-image source for Simulator and tests.
-- `Library/`: `RecentWord` (`@Model`; `record` keeps one entry per spelling, newest first, capped at 50, trimmed in memory because `fetchOffset` ignores unsaved inserts), `SavedWord` (`@Model`; `toggle` removes every copy, `unique` drops duplicates on read, ready for sync), `LibraryContainer.make(inMemory:)` (the one place the container is built; unit tests use it too, because SwiftData crashes when one process holds differently shaped models of the same classes), `Settings` (`SettingsKey` for `@AppStorage`; any key can be set from the scheme's launch arguments, e.g. `-floatingConstellation NO`).
+- `Library/`: `RecentWord` (`@Model`; `record` keeps one entry per spelling, newest first, capped at 50, trimmed in memory because `fetchOffset` ignores unsaved inserts; `clearAll` deletes row by row, because `delete(model:)` skipped rows the context already held), `SavedWord` (`@Model`; `toggle` removes every copy, `unique` drops duplicates on read, ready for sync), `LibraryContainer.make(inMemory:)` (the one place the container is built; unit tests use it too, because SwiftData crashes when one process holds differently shaped models of the same classes), `Settings` (`SettingsKey` for `@AppStorage`; any key can be set from the scheme's launch arguments, e.g. `-floatingConstellation NO`), `Appearance` (System / Light / Dark, applied once in `RootView` with `preferredColorScheme`; returning to System works live).
 - `Screens/`:
   - `Point/`: `PointView` (camera or still page, highlights, hint, denied prompt), `WordHighlights` + `WordHighlightStyle` (one button per recognised word at its mapped rect; eased between readings; hidden but kept under the sheet so the zoom can return to its word), DEBUG `StillFrame`.
   - `Lift/`: `WordSheet`.
@@ -284,13 +281,13 @@ inflections(fold TEXT PRIMARY KEY, lemma TEXT NOT NULL) WITHOUT ROWID  -- irregu
   - `Explore/`: `ExploreView` (history, top bar, pan, open node, `ConstellationStage`), `ConstellationLayout` (pure), `ConstellationScene` (pure: one frame of glide/dissolve + drift), `Drift`, `ConstellationNodeView`, `NodeWidth` (measures spine cards with UIFont versions of the node fonts, because the layout needs widths before views exist).
   - `Shared/`: `Backdrop` (shows the pre-blurred frozen frame; no live `.blur`, which re-rendered every frame of a push), `WordRow`, `CapsuleButtonStyle`, `GlassCircleButton` (exact 44/56pt glass circle; `.buttonStyle(.glass)` sizes to the symbol and ignores an outer frame).
   - `Saved/`: `SavedView` (newest first; rows open Explore full screen, zooming from the row; swipe left to Unsave; "Words you save appear here." when empty).
-  - Later: `Settings/` (plus `SourcesView`).
+  - `Settings/`: `SettingsView` (native `Form`, groups filled with the `glass` colour over `Backdrop`; toggles bound to `SettingsKey`; Clear recent searches asks first and is disabled when empty), `SourcesView` (credits on `paper`: Wiktionary/Kaikki with the dump date from `EtymologyStore.sourceDate()`, wordfreq, GRDB's MIT notice), `AppLinks` (feedback `mailto:` and App Store review URLs; placeholder address and app ID until release).
 - `Resources/`: `Etymology.sqlite`, `Localizable.xcstrings`.
 
 ### State and navigation
 
 - `OriorApp` creates `AppModel`, `EtymologyStore` and the `ModelContainer` once and injects them (the store via an `@Entry` environment value with a stable default).
-- **Navigation:** `NavigationStack(path:)` rooted at `PointView`, with `Route` = `.search`, and later `.saved`, `.settings`, `.sources`. Explore is a `fullScreenCover` from whatever opens it (the word sheet, zooming from Explore; Saved, zooming from the row), so it isn't a route and closing it returns there. Pushed screens use native toolbar items, which get Liquid Glass automatically. Point hides the bar and places two `GlassCircleButton`s in the corners.
+- **Navigation:** `NavigationStack(path:)` rooted at `PointView`, with `Route` = `.search`, `.saved`, `.settings`, `.sources`. Explore is a `fullScreenCover` from whatever opens it (the word sheet, zooming from Explore; Saved, zooming from the row), so it isn't a route and closing it returns there. Pushed screens use native toolbar items, which get Liquid Glass automatically. Point hides the bar and places two `GlassCircleButton`s in the corners.
 - **Word sheet:** `.sheet(item:)` at the root with the default glass background (no `presentationBackground`); the sheet sets its own detent. Explore opens as a cover over it. Every sense viewed is recorded in Recent.
 - **SwiftData:** both stores are local only for now (2026-09-27: no paid developer account yet, so no CloudKit). When there is one: add the iCloud (CloudKit, container `iCloud.com.lorenzozemp.Orior`) and Push capabilities plus the `remote-notification` background mode, and give the saved store `cloudKitDatabase: .automatic` behind the Settings toggle (milestone 16). **Sync will be off by default** (decided 2026-09-27); the toggle applies on the next launch and its footer says so. Recents use a local-only configuration. CloudKit can't enforce `.unique`, so every attribute has a default and duplicates are removed on read by `key`.
 - **Camera lifecycle:** the capture session runs only while Point is visible (nothing pushed, Explore not open, scene active); `PointView` drives it with `.task(id:)`. Reading (`WordReader.setActive`) also pauses while the sheet is up; restarting forgets old words but keeps suppression. Whenever the session stops, `FrameReceiver`'s latest frame becomes `AppModel.frozenFrame` for the blurred backdrops. In Simulator (no camera) debug builds show `StillFrame.page()`, read by Vision, and use it as the frozen frame. Camera prompt text: "Orior reads the words you point at to show where they came from. Images never leave your iPhone."
@@ -321,7 +318,7 @@ The sheet zooms out of the tapped (or auto-lifted) word's highlight: `.navigatio
 
 ### Milestones (check in after each)
 
-**Status:** milestones 0–4 done on 2026-09-25 (app setup; full etymology database built, tested and bundled); milestone 5 done on 2026-09-26 (Swift data layer, fixture tests, all queries < 3 ms in Simulator); milestones 6, 6b (Simulator part) and 7–8 built on 2026-09-27 (Search + Recent + word sheet, lift spike, Explore with drift/re-centre/history; layout, scene and Recent unit tests; search → sheet → Explore UI tests); milestones 9–10 built the same day (Saved + bookmarks, stored locally — iCloud sync deferred until a paid developer account; camera preview, permission states, frozen frame). Milestone 11 built the same day (Vision highlights, tap to sheet). Milestones 12–13 built on 2026-09-28 with fixes from device testing: locked-on tracking (no flashing), reading resumes after Search, smoother push to Search, auto-lift with suppression, highlights that tilt with the words; the lift overlay was removed in favour of the zoom alone. Pending on device: tilted tracking, auto-lift feel, constellation performance, battery. Next: 14.
+**Status:** milestones 0–4 done on 2026-09-25 (app setup; full etymology database built, tested and bundled); milestone 5 done on 2026-09-26 (Swift data layer, fixture tests, all queries < 3 ms in Simulator); milestones 6, 6b (Simulator part) and 7–8 built on 2026-09-27 (Search + Recent + word sheet, lift spike, Explore with drift/re-centre/history; layout, scene and Recent unit tests; search → sheet → Explore UI tests); milestones 9–10 built the same day (Saved + bookmarks, stored locally — iCloud sync deferred until a paid developer account; camera preview, permission states, frozen frame). Milestone 11 built the same day (Vision highlights, tap to sheet). Milestones 12–13 built on 2026-09-28 with fixes from device testing: locked-on tracking (no flashing), reading resumes after Search, smoother push to Search, auto-lift with suppression, highlights that tilt with the words; the lift overlay was removed in favour of the zoom alone. Milestone 14 built on 2026-09-30 (Settings, Sources and credits, appearance, one Haptics switch for every haptic; also fixed Clear recent searches, which never emptied Recent). Pending on device: tilted tracking, auto-lift feel, constellation performance, battery. Next: 15.
 
 | # | Milestone |
 |---|---|
@@ -341,8 +338,23 @@ The sheet zooms out of the tapped (or auto-lifted) word's highlight: `.navigatio
 | 12 | WordTracker auto-lift and suppression |
 | 13 | Real lift animation from camera coordinates |
 | 14 | Settings, Sources, Rate, Feedback, Appearance, Haptics |
-| 15 | Polish: Dynamic Type, VoiceOver, Instruments, icon, App Store prep |
+| 15 | Polish: Dynamic Type, VoiceOver, Instruments, icon, App Store prep; replace the `AppLinks` placeholders (feedback address, App Store ID) |
 | 16 | iCloud sync of saved words (CloudKit), once there is a paid developer account; adds the Settings toggle row |
+
+#### Milestone 15 polish list
+
+Issues found so far, to work through in milestone 15 (found in the milestone 14 review on 2026-09-30 unless noted).
+
+- **Release placeholders:** `AppLinks.feedbackAddress` (`feedback@example.com`) and `AppLinks.appStoreID` (`0000000000`) must be replaced. Add a guard so they can't ship, e.g. a test or `#if !DEBUG` assertion that fails while either is still a placeholder.
+- **Wrong year for non-Gregorian calendars:** `EtymologyStore.sourceDate()` builds the date with `Calendar.current`, so a Buddhist-calendar user sees "2026 BE" (really 1483) on Sources and credits; Japanese gives a wrong era year. Use `Calendar(identifier: .gregorian)` with `timeZone = .current`, and read the test's components with a Gregorian calendar too.
+- **VoiceOver reads the chevrons:** the `chevron.right` inside the Rate Orior and Send feedback `Link` rows (`SettingsView.linkRow`) is read aloud ("Forward"). Add `.accessibilityHidden(true)`. Part of the VoiceOver pass.
+- **Stale comment:** `SettingsKey.haptics` still says "A light tap when a word lifts"; it now silences every haptic (see `.hapticFeedback`).
+- **Low-value test:** `AppLinksTests.reviewLinkOpensTheWriteReviewPage` rebuilds the same string as the code. Check the parts instead (host `apps.apple.com`, path ends `id<appStoreID>`, `action=write-review`) or remove it.
+- **Chevron colour vs spec:** link rows use `.tertiary` to match the native `NavigationLink` chevron above them; the spec says `inkMuted`. Decide and align the spec or the code.
+- **Fixture date:** `EtymologyStoreTests.sourceDateIsTheDumpDay` hard-codes 2026-09-20; update it whenever the fixture is rebuilt from a newer dump.
+- **Performance timing:** `EtymologyPerformanceTests.constellationFitsTheBudget` failed once (mother: 36 ms vs the 20 ms budget) while three simulators ran at once, then passed three times. Confirm with Instruments on device.
+- **Centred titles at the largest text sizes:** the principal toolbar titles in `nodeForm` ("Sources and credits", "Saved") can truncate at AX5. Part of the Dynamic Type pass.
+- **Device checks still pending** (from milestones 11–14): tilted tracking, auto-lift feel, constellation performance, battery, the word sheet opening at full height, Appearance switching back to System, and the Haptics toggle on a real iPhone.
 
 ## Project setup
 
@@ -369,10 +381,11 @@ xcodebuild -project Orior.xcodeproj -scheme Orior \
 
 xcodebuild test -project Orior.xcodeproj -scheme Orior \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
-  -collect-test-diagnostics never
+  -collect-test-diagnostics never -parallel-testing-enabled NO
 ```
 
 - Always pass `-collect-test-diagnostics never` (the default stalls for minutes on failure).
+- Always pass `-parallel-testing-enabled NO` and use one simulator at a time: parallel clones plus a manual simulator overheat Lorenzo's laptop. Shut down the manual simulator before a test run.
 - Unit tests use **Swift Testing** (`@Test`, `#expect`); UI flows use XCTest in `OriorUITests`.
 - Keep tests that protect real behaviour: lineage queries, fold parity with the pipeline, inflections and lookup, the steady-hold / re-trigger logic, the data pipeline. Remove tests that don't.
 - The camera doesn't work in Simulator. Anything camera-driven needs a device test on Lorenzo's iPhone, plus a way to feed a still image through the Vision pipeline for simulator and tests.

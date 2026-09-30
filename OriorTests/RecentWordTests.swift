@@ -39,4 +39,13 @@ struct RecentWordTests {
         #expect(kept.count == RecentWord.limit)
         #expect(kept.first?.key == words.last?.key)
     }
+
+    /// Settings and Search both offer Clear; it must empty Recent at once, even
+    /// before the context has saved the look-ups.
+    @Test func clearAllEmptiesRecent() throws {
+        RecentWord.record(try Fixture.word("salary"), in: context)
+        RecentWord.record(try Fixture.word("muscle"), in: context)
+        RecentWord.clearAll(in: context)
+        #expect(try recents().isEmpty)
+    }
 }

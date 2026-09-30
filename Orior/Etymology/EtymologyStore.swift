@@ -212,6 +212,21 @@ nonisolated final class EtymologyStore: Sendable {
         }
     }
 
+    // MARK: - Source
+
+    /// The day of the Wiktionary dump this database was built from, for Sources
+    /// and credits. Nil for the empty fallback store, which has no `meta` table.
+    func sourceDate() -> Date? {
+        let text = try? database.read { db in
+            try String.fetchOne(db, sql: "SELECT value FROM meta WHERE key = 'source_dump_date'")
+        }
+        // Stored as "2026-09-20". Built from calendar parts rather than parsed as
+        // UTC, so the day shown can't slip to the 19th west of Greenwich.
+        let parts = text?.split(separator: "-").compactMap { Int($0) } ?? []
+        guard parts.count == 3 else { return nil }
+        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+
     // MARK: - Queries (run inside a read)
 
     private static func fromLine(_ origin: Term) -> OriginLine {

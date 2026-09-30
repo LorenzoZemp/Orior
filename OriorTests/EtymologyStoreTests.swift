@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Orior
 
@@ -168,5 +169,15 @@ struct EtymologyStoreTests {
         #expect(try empty.search(prefix: "sal").isEmpty)
         #expect(try empty.term(key: salary.key) == nil)
         #expect(try empty.originLine(for: salary) == .unknown)
+        #expect(empty.sourceDate() == nil)
+    }
+
+    // MARK: Source
+
+    /// Sources and credits names the Wiktionary dump the words came from.
+    @Test func sourceDateIsTheDumpDay() throws {
+        let date = try #require(store.sourceDate())
+        let day = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        #expect(day.year == 2026 && day.month == 9 && day.day == 20)
     }
 }

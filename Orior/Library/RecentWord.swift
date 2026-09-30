@@ -41,6 +41,11 @@ final class RecentWord {
     }
 
     static func clearAll(in context: ModelContext) {
-        try? context.delete(model: RecentWord.self)
+        // One by one rather than `delete(model:)`: that batch delete skips words
+        // the context already holds, so Recent stayed on screen. There are never
+        // more than 50.
+        for word in (try? context.fetch(FetchDescriptor<RecentWord>())) ?? [] {
+            context.delete(word)
+        }
     }
 }

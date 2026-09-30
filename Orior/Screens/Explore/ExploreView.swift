@@ -68,7 +68,7 @@ struct ExploreView: View {
         }
         .safeAreaInset(edge: .top, spacing: 0) { topButtons }
         .background { Backdrop() }
-        .sensoryFeedback(.impact(weight: .medium), trigger: history.count) { old, new in new > old }
+        .hapticFeedback(.impact(weight: .medium), trigger: history.count) { old, new in new > old }
         .onDisappear { model.isExploring = false }
         .onAppear {
             model.isExploring = true
@@ -127,7 +127,7 @@ struct ExploreView: View {
             topIcon(isSaved ? "Unsave word" : "Save word", systemImage: isSaved ? "bookmark.fill" : "bookmark") {
                 SavedWord.toggle(current, in: modelContext)
             }
-            .sensoryFeedback(.selection, trigger: isSaved)
+            .hapticFeedback(.selection, trigger: isSaved)
         }
     }
 

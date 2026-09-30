@@ -240,7 +240,7 @@ private struct HomonymPicker: View {
                 .accessibilityAddTraits(index == selected ? .isSelected : [])
             }
         }
-        .sensoryFeedback(.selection, trigger: selected)
+        .hapticFeedback(.selection, trigger: selected)
     }
 
     private static func superscript(_ number: Int) -> String {

@@ -19,7 +19,6 @@ struct PointView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @AppStorage(SettingsKey.liftAutomatically) private var liftAutomatically = true
-    @AppStorage(SettingsKey.haptics) private var haptics = true
     @State private var access = CameraAccess.current
     @State private var camera = CameraSession()
     @State private var mapper = PreviewMapper()
@@ -80,7 +79,7 @@ struct PointView: View {
         .overlay(alignment: .bottom) { cornerButtons }
         .overlay(alignment: .top) { hint }
         .toolbarVisibility(.hidden, for: .navigationBar)
-        .sensoryFeedback(trigger: lifts) { _, _ in haptics ? .impact(weight: .light) : nil }
+        .hapticFeedback(.impact(weight: .light), trigger: lifts)
         .task {
             if access == .undetermined { access = await CameraAccess.request() }
             #if DEBUG
@@ -192,8 +191,9 @@ struct PointView: View {
                 model.path.append(.search)
             }
             Spacer()
-            GlassCircleButton(title: "Settings", systemImage: "gearshape", size: ControlSize.cameraButton) {}
-                .disabled(true)  // Settings lands in milestone 14.
+            GlassCircleButton(title: "Settings", systemImage: "gearshape", size: ControlSize.cameraButton) {
+                model.path.append(.settings)
+            }
         }
         // `shadow-glass` lifts the buttons off the moving camera image.
         .shadow(color: Color(red: 27 / 255, green: 24 / 255, blue: 20 / 255).opacity(0.12), radius: 16, y: 8)

@@ -4,4 +4,6 @@
 enum Route: Hashable {
     case search
     case saved
+    case settings
+    case sources
 }

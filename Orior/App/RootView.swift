@@ -7,6 +7,8 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     /// Shared with Point so the sheet can zoom out of the word that was lifted.
     @Namespace private var liftNamespace
+    /// Applied once here so every screen, the sheet and Explore follow it.
+    @AppStorage(SettingsKey.appearance) private var appearance = Appearance.system
 
     var body: some View {
         @Bindable var model = model
@@ -16,6 +18,8 @@ struct RootView: View {
                     switch route {
                     case .search: SearchView()
                     case .saved: SavedView()
+                    case .settings: SettingsView()
+                    case .sources: SourcesView()
                     }
                 }
         }
@@ -26,6 +30,7 @@ struct RootView: View {
             WordSheet(item: item)
                 .modifier(ZoomFromSource(sourceID: item.sourceID, namespace: liftNamespace))
         }
+        .preferredColorScheme(appearance.colorScheme)
     }
 }
 

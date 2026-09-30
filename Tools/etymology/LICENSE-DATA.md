@@ -12,7 +12,11 @@ were filtered to single English words and their ancestors, etymologies were
 restructured into lineage links, and definitions and glosses were shortened to one line.
 
 Word frequencies come from [wordfreq](https://github.com/rspeer/wordfreq)
-by Robyn Speer, whose data is also CC BY-SA 4.0.
+by Robyn Speer, whose data is also CC BY-SA 4.0. wordfreq in turn draws on the
+freely available [SUBTLEX](http://crr.ugent.be/programs-data/subtitle-frequencies)
+word lists by Marc Brysbaert et al., [OpenSubtitles](https://www.opensubtitles.org),
+[Google Books Ngrams](https://books.google.com/ngrams), Wikipedia, ParaCrawl and the
+Leeds Internet Corpus; its licence asks that these are credited.
 
 The source dump's date and checksum are in `data/source.json` and in the database's
 `meta` table. The app shows this attribution under Settings → Sources and credits.

@@ -10,4 +10,6 @@ enum SettingsKey {
     static let liftAutomatically = "liftAutomatically"
     /// A light tap when a word lifts (default on).
     static let haptics = "haptics"
+    /// System, Light or Dark (an `Appearance` raw value; default system).
+    static let appearance = "appearance"
 }
